@@ -56,6 +56,7 @@ Mirror the proven architecture and visual craft of `Eskaripelit`, adapted for **
   - Zero raw hex colors or raw CSS durations outside `shared/palette.css`.
   - Character-free frameless Hub: clean square white tiles directly on the pale page, each with one crisp two-color graphic and the tool name underneath. Zero mascots, zero emojis.
 - **Only essential text:** No titles, instructions, praise or status lines inside a tool. Use a number, an icon or a shape first, and a word only when nothing else is clear (such as `Valmis!`). Icon buttons still carry a hidden label for VoiceOver.
+- **Control buttons, the same in every tool:** Small white square buttons in one row in the top right corner, and nowhere else. The outermost one is always the way out (`✕` while something is running, home otherwise), with sound to its left. A tool's own extra buttons, such as the noise meter's calibration, go further left in the same row.
 - **Restricted palette:** Inside a tool use only white, mist, petrol, yellow, coral and green. Pastels are for wheel wedges only.
 - **Classroom touch & hardware hygiene:**
   - Ghost-click shield, resting-palm tolerance, iOS gesture prevention (`touch-action: none`).
@@ -101,10 +102,18 @@ Two 1-tap modes tailored to two distinct real-world preschool scenarios — no t
   - **Surprise:** All 24 pictures appear once before any repeats.
   - **Time runs out (`0:00`):** The small balloon goes limp, with two soft notes. The animal is not shown, so there is a reason to try again.
   - **Comfort:** A soft round pop, a mute button, no full-screen flashing, and a calmer version when the iPad's reduced motion setting is on.
-- **Choosing an exact time:** The clock itself is the control, with no arrows. Tap the upper half of the minutes or seconds for more, the lower half for less (1 minute or 5 seconds at a time). Hold to run faster, or swipe. Range 0:05 to 60:00. The last time used is remembered.
-- **Burst size:** Set by the share of time left, not the minutes. Confetti pieces = 230 × (0.3 + 0.7 × share left), so 230 at the very start, about 150 at half time and about 70 at the last moment. Confetti also flies up to a third less far, and the paper star is up to a fifth smaller, as time runs down.
+- **Choosing an exact time:** Swipe up or down on the minutes or seconds (1 minute or 5 seconds per step). No arrows, no tapping. Range 0:05 to 60:00. The last time used is remembered.
+- **Burst size:** Set by the *share* of the chosen time still left, so a short and a long round feel the same.
+
+  | Share left | Confetti pieces | Thrown | Paper star |
+  |---|---|---|---|
+  | All | 460, in two waves | full distance | 100% |
+  | Half | about 200, in two waves | 70% | 85% |
+  | Last second | about 50, one wave | 40% | 70% |
+
+  The last second still gets a real burst and the hidden animal, because the group made it.
 - **Spacing:** The digits sit level with the middle of the balloon and the button level with its knot. The button is as wide as a four-character time, and nothing moves when the button changes.
-- **Stopping early:** A small `✕` in the top right corner that needs a short hold, so a passing child cannot stop it. Sound is in the top left corner.
+- **Stopping early:** The `✕` needs a short hold, so a passing child cannot stop it.
 - **`Valmis!` needs a one-second hold:** The biggest bang comes from pressing early, so a stray tap must not set it off. The teacher, or the last child ready, holds it.
 - **Whole group only:** The group beats the clock together. Never use it to time one child against others.
 
@@ -191,6 +200,8 @@ Wooden name sticks (`nimitikut`) are hard to beat for basic single-turn draws, b
 
 ## 4. Proposed Directory Structure
 
+`prototypes/ajastin/` holds the approved `Haaste` try-out. It is the reference for look, spacing, motion and sound. Move its code into `tools/ajastin/` when building, then delete the folder.
+
 ```text
 Eskarityokalut/
 ├── .nojekyll
@@ -211,6 +222,7 @@ Eskarityokalut/
 │   ├── ajastin/            # Time Timer + Haaste mode
 │   ├── aanimittari/        # Traffic-light acoustic voice meter
 │   └── arpoja/             # Wheel of Fortune + Pairs/Teams + built-in lists
+├── prototypes/ajastin/     # Approved Haaste try-out (reference, temporary)
 └── scripts/
     ├── sw-hash.mjs         # Content-hash generator for sw.js
     ├── sync-sw-cache.mjs   # Updates sw.js precache manifest
@@ -232,7 +244,6 @@ Build one tool, use it with the class for about a week, then start the next. Eac
 
 ## 6. Open Decisions
 
-1. **`Haaste` burst:** Is the size and tone right after trying it?
-2. **iPadOS version?** Below 18.4 the screen may sleep during a timer in the Home Screen app. The test page answers this.
+1. **iPadOS version?** Below 18.4 the screen may sleep during a timer in the Home Screen app. The test page answers this.
 
-**Settled by default (easy to change):** the name stays `Eskarityökalut`.
+**Settled:** the balloon design for `Haaste`; iPad only; the name stays `Eskarityökalut`.
