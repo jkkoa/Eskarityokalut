@@ -79,20 +79,21 @@ Mirror the proven architecture and visual craft of `Eskaripelit`, adapted for **
 
 ### Tool 1: `Ajastin` (Time Timer + Playful `Haaste` Mode)
 
-Two 1-tap modes tailored to two distinct real-world preschool scenarios — no transition picture cards or extra setup bloat.
+Two modes for two different moments: a calm dial for waiting and working, and a playful balloon for dressing and cleaning up.
 
 #### Mode A: `Ajastin` (Time Timer Clone — Anticipating Transitions)
 - **Evidence & rationale:** A visible Time Timer lowered anticipatory anxiety and off-task behaviour in 44 French children aged 7–9 during a 5-minute maths test, with no change in performance ([Hallez & Vallier, 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12731990/)). It did not study transitions or 6-year-olds, so its use here is a reasonable extension, not a proven effect.
-- **Design:**
-  - Large proportional disappearing disc in coral, as on the classic Time Timer. It never flashes.
-  - 1-tap duration presets (`3 / 5 / 10 / 15 / 20 min`) plus direct drag/tap adjustment on the dial.
-  - **The dial fills the screen** in both orientations; controls sit beside it (landscape) or below it (portrait).
-  - **Classic Time Timer layout:** white face, `0` at the top, numbers running anticlockwise, coral disc shrinking clockwise. The rim, dots and hub come from the clock in `Eskaripelit`'s `Kello`.
-  - **The face follows the time:** 5, 20 or 60 minutes, whichever is the smallest that fits. Short times then fill the dial instead of being a thin sliver. The numbers always show which face it is.
-  - `+1 min` while running, for when an activity needs a little longer.
-  - Optional toggle for numeric `MM:SS` readout (useful for teachers, hideable when pure spatial time is preferred).
-  - Soft marimba chime at `0:00` (mutable).
-  - Pause/resume and accidental-tap guard on reset.
+- **Look:** A square dial with rounded corners, modelled on the classic Time Timer: thick frame, white face, tick marks, numbers `0` to `55` running anticlockwise, coral disc, and a hub with a short hand. Everything that is black on the original is petrol. No brand name or logo.
+- **Always 60 minutes,** so a given time is always the same size, as on the physical timer. Short or exact times are what `Haaste` is for.
+- **Set by dragging, nothing else on screen:** Drag the disc open; it clicks softly from minute to minute. **It starts when the finger lifts**, like the real one, so there is no start button. It cannot be dragged past 60 or below 0.
+- **While it runs:** Only the hand and the moving edge can be grabbed, to add or take away time. Touching anywhere else does nothing, so a stray hand cannot change it.
+- **At zero:** Three soft marimba notes and an empty face. No flashing, no text.
+
+#### Switching between the two modes
+- **One button at the left end of the top right row.** Its picture shows the timer you would go to: a small balloon on the dial screen, a small dial on the balloon screen.
+- **Hidden while a timer runs,** so a child cannot switch by accident. Stop with `✕` first.
+- `Ajastin` opens in the mode used last. The first time, that is the dial.
+- The row therefore reads: switch, sound, home when idle; and sound, `✕` while running. Sound never moves.
 
 #### Mode B: `Haaste` (Beat-the-Timer Motivator — Dressing & Cleanup)
 - **Evidence & rationale:** In one preschool class of 18, a plain buzzer cut clean-up from about 11.6 to 4.3 minutes, for a full year and without prizes ([Wurtele & Drabman, 1984](https://www.sciencedirect.com/science/article/abs/pii/S000578948480009X)). The time was tightened gradually (8, 6, 5, then 4 min) and the class still missed it on roughly a quarter of days. The animation is our addition and is untested.
@@ -200,7 +201,7 @@ Wooden name sticks (`nimitikut`) are hard to beat for basic single-turn draws, b
 
 ## 4. Proposed Directory Structure
 
-`prototypes/ajastin/` holds the approved `Haaste` try-out. It is the reference for look, spacing, motion and sound. Move its code into `tools/ajastin/` when building, then delete the folder.
+`prototypes/ajastin/` holds the try-out of both timer modes and the switch between them. It is the reference for look, spacing, motion and sound. Move its code into `tools/ajastin/` when building, then delete the folder.
 
 ```text
 Eskarityokalut/
@@ -222,7 +223,7 @@ Eskarityokalut/
 │   ├── ajastin/            # Time Timer + Haaste mode
 │   ├── aanimittari/        # Traffic-light acoustic voice meter
 │   └── arpoja/             # Wheel of Fortune + Pairs/Teams + built-in lists
-├── prototypes/ajastin/     # Approved Haaste try-out (reference, temporary)
+├── prototypes/ajastin/     # Try-out of both timer modes (reference, temporary)
 └── scripts/
     ├── sw-hash.mjs         # Content-hash generator for sw.js
     ├── sync-sw-cache.mjs   # Updates sw.js precache manifest

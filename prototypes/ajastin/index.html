@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="fi"><head><meta charset="UTF-8"><title>Pallo-ajastin try-out</title>
-<meta name="claude:search" content="Pallo-ajastin, a try-out of a beat-the-clock timer for a group of young children, in Finnish. A big red balloon slowly loses air while large numbers count down. Hold the Valmis button in time and the balloon pops into paper confetti and shows the animal that was hiding inside. Flat paper-cutout look on a plain pale page.">
+<html lang="fi"><head><meta charset="UTF-8"><title>Ajastin try-out</title>
+<meta name="claude:search" content="Ajastin, a try-out of a visual timer for a group of young children, in Finnish, with two modes. One is a square dial with a coral disc that shrinks over up to 60 minutes and is set by dragging, like a classic visual timer. The other is a red balloon that loses air and pops to show a hidden animal. Flat paper-cutout look on a plain pale page.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:Andika;font-weight:700;src:url(fonts/andika-bold.woff2) format('woff2')}
@@ -25,12 +25,15 @@ svg.i{fill:currentColor;stroke:currentColor;stroke-width:2.6;stroke-linejoin:rou
 .big svg{width:46px;height:46px}
 .fill{position:absolute;inset:0;display:grid;place-items:center;background:var(--yellow);color:var(--ink);clip-path:inset(0 100% 0 0)}
 nav{position:fixed;z-index:2;top:24px;right:24px;display:flex;gap:12px}.small{position:relative;width:54px;height:54px;border-radius:16px;border-width:2px;background:var(--white);overflow:hidden}.small svg{width:26px;height:26px;position:relative}
-#mute svg,#stop svg,#again svg{fill:none}#mute .x{display:none}#mute[aria-pressed=true] .x{display:inline}#mute[aria-pressed=true] .w{display:none}
+#mode svg{width:34px;height:34px}#mute svg,#stop svg,#again svg{fill:none}[data-mode=pallo] #mode .b,[data-mode=kiekko] #mode .k{display:none}#mute .x{display:none}#mute[aria-pressed=true] .x{display:inline}#mute[aria-pressed=true] .w{display:none}
 #panel{z-index:2}#panel{position:relative}#stage img{z-index:2}canvas{z-index:1;position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 [hidden]{display:none!important}
+#dial{position:fixed;inset:0;margin:auto;width:min(86vh,92vw);height:min(86vh,92vw);touch-action:none;outline:none}#dial:focus-visible #frame{stroke:var(--yellow);stroke-width:8}
+#dial text{font:700 78px Andika,sans-serif;fill:var(--ink);text-anchor:middle}
+[data-ready] main,[data-ready] #dial{transition:opacity .22s,visibility .22s}[data-mode=pallo] #dial,[data-mode=kiekko] main{opacity:0;visibility:hidden;pointer-events:none}
 @media(orientation:portrait){:root{--num:min(25vw,16vh)}main{grid-template-columns:auto;gap:5vh;padding:0}#stage{height:min(50vh,104vw)}#panel{gap:4.5vh}}
 @media(prefers-reduced-motion:reduce){#stage img.in,#stage #star.in{animation:none}}
-</style></head><body>
+</style></head><body data-mode="kiekko">
 <main>
 <div id="stage">
 <svg viewBox="130 8 382 562" aria-hidden="true"><g id="all">
@@ -46,8 +49,9 @@ nav{position:fixed;z-index:2;top:24px;right:24px;display:flex;gap:12px}.small{po
 <button id="ready" class="big" hidden>Valmis!<span class="fill" aria-hidden="true">Valmis!</span></button>
 <button id="again" class="big" aria-label="Uudestaan" hidden><svg class="i" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.200-5.100M19 3.500v4h-4"/></svg></button>
 </div></div></main>
+<svg id="dial" viewBox="0 0 1000 1000" role="slider" tabindex="0" aria-label="Minuutit" aria-valuemin="0" aria-valuemax="60"><rect id="frame" x="8" y="8" width="984" height="984" rx="196" fill="var(--ink)"/><rect x="42" y="42" width="916" height="916" rx="164" fill="var(--white)"/><g id="ticks" stroke="var(--ink)" stroke-linecap="round"></g><path id="wedge" fill="var(--coral)"/><g id="hand" fill="var(--ink)"><rect x="487" y="376" width="26" height="124" rx="13"/><circle cx="500" cy="500" r="40"/></g></svg>
 <canvas id="c"></canvas>
-<nav><button id="mute" class="small" aria-label="Ääni pois" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="w" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+<nav><button id="mode" class="small"><svg viewBox="0 0 24 24"><g class="b"><path d="M11.700 16.500c-.6 2.500 1.600 3.200.8 6" fill="none" stroke="var(--ink)" stroke-width="1.600" stroke-linecap="round"/><path d="M12 1c3.900 0 6.700 3 6.700 6.800 0 4-3.400 7.500-6 8.200l.9 2h-3.400l.9-2c-2.700-.8-5.800-4.200-5.800-8.200C5.300 4 8.100 1 12 1z" fill="var(--coral)"/></g><g class="k"><rect x="2.200" y="2.200" width="19.600" height="19.600" rx="5.500" fill="var(--white)" stroke="var(--ink)" stroke-width="2.200"/><path d="M12 12V5.500A6.500 6.500 0 0 0 5.500 12z" fill="var(--coral)"/><circle cx="12" cy="12" r="1.700" fill="var(--ink)"/></g></svg></button><button id="mute" class="small" aria-label="Ääni pois" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="w" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
 <button id="stop" class="small" aria-label="Lopeta, pidä pohjassa" hidden><span class="fill"></span><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></nav>
 <script>{
 const $=i=>document.getElementById(i),R=(a,b)=>a+Math.random()*(b-a),C=(x,a,b)=>Math.max(a,Math.min(b,x)),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -78,7 +82,7 @@ for(const n of[$('m'),$('s')]){let y=null;const go=k=>{const was=set;change(k*n.
  n.onkeydown=e=>{const k={ArrowUp:1,ArrowDown:-1}[e.key];if(k&&phase==='set'){e.preventDefault();go(k)}}}
 
 /* flow */
-const view=p=>{phase=p;document.body.className=p==='set'?'':p==='run'?'run':'over';$('go').hidden=p!=='set';$('ready').hidden=$('stop').hidden=p!=='run';$('again').hidden=true};
+const view=p=>{phase=p;document.body.className=p==='set'?'':p==='run'?'run':'over';$('go').hidden=p!=='set';$('ready').hidden=$('stop').hidden=p!=='run';$('mode').hidden=p==='run';$('again').hidden=true};
 const next=()=>{if(!deck.length)deck=[...ANIMALS].sort(()=>Math.random()-.5);const im=$('inside');const a=deck.pop();im.className='';$('star').setAttribute('class','');$('star').style.fill=`var(--${ON[a]||'yellow'})`;im.src=`img/${a}.webp`};
 const reset=()=>{left=1;swell=0;paper=[];draw(set);view('set');$('all').style.opacity=1;next()};
 const start=()=>{total=set;end=Date.now()+total*1000;view('run');navigator.wakeLock?.request('screen').catch(()=>{})};
@@ -93,18 +97,39 @@ function win(){const b=$('body').getBoundingClientRect(),x=b.left+b.width/2,y=b.
 function empty(){view('empty');t0=performance.now();left=0;draw(0);note(330,0,.1);note(262,.22,.1);later(900)}
 
 /* hold to confirm: the balloon swells under the finger, and relaxes if let go */
+const holdStep=now=>{const H=hold,h=C((now-H.at)/H.ms,0,1);H.f.style.clipPath=`inset(0 ${100-h*100}% 0 0)`;if(H.id==='ready')swell=h;if(h>=1){drop();H.done()}};
 const holder=(id,ms,done)=>{const b=$(id),f=b.querySelector('.fill'),h={id,ms,done,f,at:0};b.onpointerdown=e=>{e.preventDefault();wake();hold=h;h.at=performance.now()};b.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();wake();hold=h;h.at=performance.now()}};b.onkeyup=drop;b.oncontextmenu=e=>e.preventDefault()};
 function drop(){if(hold){const f=hold.f;f.style.transition='clip-path .22s';f.style.clipPath='';setTimeout(()=>f.style.transition='',230);hold=null}}
 for(const e of['pointerup','pointercancel','blur'])addEventListener(e,drop);
-holder('ready',900,win);holder('stop',600,reset);
+holder('ready',900,win);holder('stop',600,()=>mode==='pallo'?reset():dialStop());
 $('go').onclick=()=>{wake();note(523,0,.1);start()};$('again').onclick=reset;$('mute').onclick=()=>{muted=!muted;$('mute').setAttribute('aria-pressed',muted)};
+
+/* the square dial: 60 minutes, set by dragging, starts when the finger lifts */
+let mode='kiekko',mins=0,seen=0,grab=null;try{mode=localStorage.getItem('ajastin:mode')==='pallo'?'pallo':'kiekko'}catch{}
+$('ticks').innerHTML=Array.from({length:60},(_,i)=>{const M=i%5===0,a=-i*6;return`<line x1="500" x2="500" y1="${M?166:174}" y2="${M?206:196}" stroke-width="${M?9:4.500}" transform="rotate(${a} 500 500)"/>`+(M?`<text x="${(500-Math.sin(i*Math.PI/30)*404).toFixed(1)}" y="${(528-Math.cos(i*Math.PI/30)*400).toFixed(1)}" stroke="none">${i}</text>`:'')}).join('');
+const paint=m=>{const a=m*Math.PI/30,q=308,x=500-Math.sin(a)*q,y=500-Math.cos(a)*q;$('wedge').setAttribute('d',m<=0?'':m>=59.999?`M500 192A308 308 0 1 0 500 808A308 308 0 1 0 500 192Z`:`M500 500V192A308 308 0 ${m>30?1:0} 0 ${x.toFixed(2)} ${y.toFixed(2)}Z`);$('hand').setAttribute('transform',`rotate(${-m*6} 500 500)`);$('dial').setAttribute('aria-valuenow',Math.round(m))};
+const angle=e=>{const b=$('dial').getBoundingClientRect(),x=(e.clientX-b.left)/b.width*1000-500,y=(e.clientY-b.top)/b.height*1000-500;let m=Math.atan2(-x,-y)*30/Math.PI;if(m<0)m+=60;return{m,r:Math.hypot(x,y)}};
+const dialGo=()=>{mins=Math.round(mins);if(mins>0){end=Date.now()+mins*60000;view('run');navigator.wakeLock?.request('screen').catch(()=>{})}else dialStop()};
+const dialStop=()=>{mins=0;view('set')};
+$('dial').onpointerdown=e=>{const p=angle(e);if(p.r<45||p.r>470||grab)return;
+ /* while it runs, only the hand and the moving edge can be grabbed, so a stray touch changes nothing */
+ if(phase==='run'){const d=Math.abs((p.m-mins+90)%60-30);if(d*p.r*Math.PI/30>62||p.r>360)return}else mins=Math.max(1,Math.round(p.m));
+ wake();grab={last:p.m,raw:mins};$('dial').setPointerCapture(e.pointerId)};
+$('dial').onpointermove=e=>{if(!grab)return;const p=angle(e);if(p.r<45)return;const d=(p.m-grab.last+90)%60-30;grab.last=p.m;grab.raw+=d;const m=Math.round(C(grab.raw,0,60));if(m!==Math.round(mins))note(784,0,.03);mins=m};
+$('dial').onpointerup=$('dial').onpointercancel=()=>{if(grab){grab=null;dialGo()}};
+$('dial').onkeydown=e=>{const k={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(k){e.preventDefault();mins=C(Math.round(mins)+k,0,60);dialGo()}};
+function dialFrame(now,dt){if(phase==='run'&&!grab){mins=Math.max(0,(end-Date.now())/60000);if(hold)holdStep(now);if(phase==='run'&&mins<=0){[523,659,784].forEach((f,i)=>note(f,i*.28,.16));dialStop()}}
+ seen=calm||Math.abs(mins-seen)<.02?mins:seen+(mins-seen)*(1-Math.exp(-dt*22));paint(seen)}
+const setMode=m=>{mode=m;document.body.dataset.mode=m;$('mode').setAttribute('aria-label',m==='pallo'?'Vaihda kiekkoon':'Vaihda palloon');try{localStorage.setItem('ajastin:mode',m)}catch{};mins=0;reset()};
+$('mode').onclick=()=>setMode(mode==='pallo'?'kiekko':'pallo');
 
 /* drawing */
 const cv=$('c'),g=cv.getContext('2d');const size=()=>{const d=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*d;cv.height=innerHeight*d;g.setTransform(d,0,0,d,0,0)};
 let last=performance.now(),dirty=false;
 function frame(now){const dt=C((now-last)/1000,0,.033);last=now;
- if(phase==='run'){left=C((end-Date.now())/1000/total,0,1);draw(Math.ceil(left*total-.001));
-  if(hold){const h=C((now-hold.at)/hold.ms,0,1),H=hold;H.f.style.clipPath=`inset(0 ${100-h*100}% 0 0)`;if(H.id==='ready')swell=h;if(h>=1){drop();H.done()}}else swell*=Math.exp(-dt*12);
+ if(mode==='kiekko')dialFrame(now,dt);
+ else if(phase==='run'){left=C((end-Date.now())/1000/total,0,1);draw(Math.ceil(left*total-.001));
+  if(hold)holdStep(now);else swell*=Math.exp(-dt*12);
   if(phase==='run'&&left<=0){drop();empty()}}
  const [x,y]=KNOT,air=SMALL+(1-SMALL)*Math.sqrt(left),k=air*(1+swell*swell*.16),sh=calm?0:swell*swell*Math.sin(now/17)*1.3,sway=calm?0:Math.sin(now/1500)*1.6+sh;
  let limp=0;if(phase==='empty'){const u=C((now-t0)/700,0,1);limp=1-(1-u)**3}
@@ -116,5 +141,5 @@ function frame(now){const dt=C((now-last)/1000,0,.033);last=now;
    if(p.k===0)g.arc(0,0,z*.52,0,7);else if(p.k===1)g.roundRect(-z*.8,-z*.28,z*1.6,z*.56,z*.16);else if(p.k===2)g.roundRect(-z*.5,-z*.5,z,z,z*.2);else{g.moveTo(-z*.7,-z*.5);g.quadraticCurveTo(0,-z*.95,z*.7,-z*.4);g.lineTo(z*.15,z*.75);g.closePath()}g.fill();g.restore()}
   paper=paper.filter(p=>p.y<innerHeight+60)}
  requestAnimationFrame(frame)}
-addEventListener('resize',size);size();reset();requestAnimationFrame(frame);
+addEventListener('resize',size);size();setMode(mode);requestAnimationFrame(frame);setTimeout(()=>document.body.dataset.ready='',300);
 }</script></body></html>
