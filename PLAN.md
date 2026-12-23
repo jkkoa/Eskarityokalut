@@ -95,14 +95,16 @@ Two 1-tap modes tailored to two distinct real-world preschool scenarios — no t
 
 #### Mode B: `Haaste` (Beat-the-Timer Motivator — Dressing & Cleanup)
 - **Evidence & rationale:** In one preschool class of 18, a plain buzzer cut clean-up from about 11.6 to 4.3 minutes, for a full year and without prizes ([Wurtele & Drabman, 1984](https://www.sciencedirect.com/science/article/abs/pii/S000578948480009X)). The time was tightened gradually (8, 6, 5, then 4 min) and the class still missed it on roughly a quarter of days. The animation is our addition and is untested.
-- **Look: the same large Time Timer disc as Mode A**, plus one `Valmis!` button. No separate theme screen, so the time is always the biggest thing on the display.
-  - **Ready in time (`Valmis!`):** The coral that is left swells and bursts into paper confetti and a few striped socks, with flat colour shapes behind. **The more time left, the bigger the burst**, so the fun part runs out instead of arriving at zero.
-  - **Time runs out (`0:00`):** The disc is simply empty, with a tiny puff and a soft low note. Deliberately dull, so waiting is never worth it.
-  - **Tone:** Playful, not absurd. Socks are the one silly thing.
-  - **Comfort:** A soft bass thump rather than a sharp crack, a mute button, no full-screen flashing, and a calmer version when the iPad's reduced motion setting is on.
+- **Look: one balloon and one big number on an empty page.** The balloon is `Eskaripelit`'s own `ilmapallo` illustration, redrawn as a vector so it stays sharp at any size. No ground, no scenery.
+  - **Countdown:** Large digits (`3:00`) show the exact time. The balloon loses air towards its knot, so children who do not read numbers can still see time running out.
+  - **Ready in time (`Valmis!`):** The balloon swells and trembles under the finger while the button is held, then bursts into coral shreds and paper confetti. A paper burst opens and shows **the animal that was hiding inside**, taken from the `Eskaripelit` picture set. More time left gives a bigger burst. The time left stays on screen.
+  - **Surprise:** All 24 pictures appear once before any repeats.
+  - **Time runs out (`0:00`):** The small balloon goes limp, with two soft notes. The animal is not shown, so there is a reason to try again.
+  - **Comfort:** A soft round pop, a mute button, no full-screen flashing, and a calmer version when the iPad's reduced motion setting is on.
+- **Choosing an exact time:** Arrows above and below the digits change minutes by 1 and seconds by 5. Hold an arrow to run faster, or swipe up and down on the digits. Range 0:05 to 60:00. The last time used is remembered.
+- **Stopping early:** A small `✕` that needs a short hold, so a passing child cannot stop it.
 - **`Valmis!` needs a one-second hold:** The biggest bang comes from pressing early, so a stray tap must not set it off. The teacher, or the last child ready, holds it.
 - **Whole group only:** The group beats the clock together. Never use it to time one child against others.
-- **Fast presets:** Short challenge durations (`2 / 3 / 5 / 10 min`) + custom adjustment.
 
 ---
 
