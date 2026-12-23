@@ -1,6 +1,6 @@
 # Eskarityökalut — Product & Technical Plan
 
-> **Status:** Planning only (no application code built yet).  
+> **Status:** Plan approved, ready to build. A working try-out of `Ajastin` is in `prototypes/ajastin/`.  
 > **Target devices:** Classroom iPads (landscape & portrait). Not planned for the Clevertouch.  
 > **Reference sibling project:** [`jkkoa/Eskaripelit`](https://github.com/jkkoa/Eskaripelit)
 
@@ -56,7 +56,7 @@ Mirror the proven architecture and visual craft of `Eskaripelit`, adapted for **
   - Zero raw hex colors or raw CSS durations outside `shared/palette.css`.
   - Character-free frameless Hub: clean square white tiles directly on the pale page, each with one crisp two-color graphic and the tool name underneath. Zero mascots, zero emojis.
 - **Only essential text:** No titles, instructions, praise or status lines inside a tool. Use a number, an icon or a shape first, and a word only when nothing else is clear (such as `Valmis!`). Icon buttons still carry a hidden label for VoiceOver.
-- **Control buttons, the same in every tool:** Small white square buttons in one row in the top right corner, and nowhere else. The outermost one is always the way out (`✕` while something is running, home otherwise), with sound to its left. A tool's own extra buttons, such as the noise meter's calibration, go further left in the same row.
+- **Control buttons, the same in every tool:** Small white square buttons with petrol outline icons, no other colours, in one row in the top right corner, and nowhere else. The outermost one is always the way out (`✕` while something is running, home otherwise), with sound to its left. A tool's own extra buttons, such as the noise meter's calibration, go further left in the same row.
 - **Restricted palette:** Inside a tool use only white, mist, petrol, yellow, coral and green. Pastels are for wheel wedges only.
 - **Classroom touch & hardware hygiene:**
   - Ghost-click shield, resting-palm tolerance, iOS gesture prevention (`touch-action: none`).
@@ -85,12 +85,13 @@ Two modes for two different moments: a calm dial for waiting and working, and a 
 - **Evidence & rationale:** A visible Time Timer lowered anticipatory anxiety and off-task behaviour in 44 French children aged 7–9 during a 5-minute maths test, with no change in performance ([Hallez & Vallier, 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12731990/)). It did not study transitions or 6-year-olds, so its use here is a reasonable extension, not a proven effect.
 - **Look:** A square dial with rounded corners, modelled on the classic Time Timer: thick frame, white face, tick marks, numbers `0` to `55` running anticlockwise, coral disc, and a hub with a short hand. Everything that is black on the original is petrol. No brand name or logo.
 - **Always 60 minutes,** so a given time is always the same size, as on the physical timer. Short or exact times are what `Haaste` is for.
-- **Set by dragging, nothing else on screen:** Drag the disc open; it clicks softly from minute to minute. **It starts when the finger lifts**, like the real one, so there is no start button. It cannot be dragged past 60 or below 0.
-- **While it runs:** Only the hand and the moving edge can be grabbed, to add or take away time. Touching anywhere else does nothing, so a stray hand cannot change it.
-- **At zero:** Three soft marimba notes and an empty face. No flashing, no text.
+- **Set by dragging:** The disc turns at half the speed of the finger, clicking softly from minute to minute, so single minutes are easy to hit. A drag can begin anywhere on the dial and adds to the time already shown. Range 1 to 60 minutes. The last time used is remembered (first time: 5 minutes).
+- **Start button under the dial:** The same green button as on the balloon screen. Lifting the finger does not start anything. The dial does not move when the button disappears.
+- **While it runs:** Only the hand and the moving edge can be grabbed, to add or take away time. Touching anywhere else does nothing. `✕` (short hold) stops it and returns to the chosen time.
+- **At zero:** Three soft marimba notes and an empty face, then the round-arrow button to go again. No flashing, no text.
 
 #### Switching between the two modes
-- **One button at the left end of the top right row.** Its picture shows the timer you would go to: a small balloon on the dial screen, a small dial on the balloon screen.
+- **One button at the left end of the top right row.** Its picture shows the timer you would go to: a small balloon on the dial screen, a small dial on the balloon screen. Plain petrol outline, like every button in that row.
 - **Hidden while a timer runs,** so a child cannot switch by accident. Stop with `✕` first.
 - `Ajastin` opens in the mode used last. The first time, that is the dial.
 - The row therefore reads: switch, sound, home when idle; and sound, `✕` while running. Sound never moves.
@@ -103,7 +104,7 @@ Two modes for two different moments: a calm dial for waiting and working, and a 
   - **Surprise:** All 24 pictures appear once before any repeats.
   - **Time runs out (`0:00`):** The small balloon goes limp, with two soft notes. The animal is not shown, so there is a reason to try again.
   - **Comfort:** A soft round pop, a mute button, no full-screen flashing, and a calmer version when the iPad's reduced motion setting is on.
-- **Choosing an exact time:** Swipe up or down on the minutes or seconds (1 minute or 5 seconds per step). No arrows, no tapping. Range 0:05 to 60:00. The last time used is remembered.
+- **Choosing an exact time:** Swipe up or down on the minutes or seconds (1 minute or 5 seconds per step, 44 px of travel each, so it is slow enough to be exact). No arrows, no tapping. Range 0:05 to 60:00. The last time used is remembered.
 - **Burst size:** Set by the *share* of the chosen time still left, so a short and a long round feel the same.
 
   | Share left | Confetti pieces | Thrown | Paper star |
