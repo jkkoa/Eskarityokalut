@@ -101,8 +101,10 @@ Two 1-tap modes tailored to two distinct real-world preschool scenarios — no t
   - **Surprise:** All 24 pictures appear once before any repeats.
   - **Time runs out (`0:00`):** The small balloon goes limp, with two soft notes. The animal is not shown, so there is a reason to try again.
   - **Comfort:** A soft round pop, a mute button, no full-screen flashing, and a calmer version when the iPad's reduced motion setting is on.
-- **Choosing an exact time:** Arrows above and below the digits change minutes by 1 and seconds by 5. Hold an arrow to run faster, or swipe up and down on the digits. Range 0:05 to 60:00. The last time used is remembered.
-- **Stopping early:** A small `✕` that needs a short hold, so a passing child cannot stop it.
+- **Choosing an exact time:** The clock itself is the control, with no arrows. Tap the upper half of the minutes or seconds for more, the lower half for less (1 minute or 5 seconds at a time). Hold to run faster, or swipe. Range 0:05 to 60:00. The last time used is remembered.
+- **Burst size:** Set by the share of time left, not the minutes. Confetti pieces = 230 × (0.3 + 0.7 × share left), so 230 at the very start, about 150 at half time and about 70 at the last moment. Confetti also flies up to a third less far, and the paper star is up to a fifth smaller, as time runs down.
+- **Spacing:** The digits sit level with the middle of the balloon and the button level with its knot. The button is as wide as a four-character time, and nothing moves when the button changes.
+- **Stopping early:** A small `✕` in the top right corner that needs a short hold, so a passing child cannot stop it. Sound is in the top left corner.
 - **`Valmis!` needs a one-second hold:** The biggest bang comes from pressing early, so a stray tap must not set it off. The teacher, or the last child ready, holds it.
 - **Whole group only:** The group beats the clock together. Never use it to time one child against others.
 
