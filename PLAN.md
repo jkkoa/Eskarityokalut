@@ -91,13 +91,13 @@ Two 1-tap modes tailored to two distinct real-world preschool scenarios — no t
 
 #### Mode B: `Haaste` (Beat-the-Timer Motivator — Dressing & Cleanup)
 - **Evidence & rationale:** In one preschool class of 18, a plain buzzer cut clean-up from about 11.6 to 4.3 minutes, for a full year and without prizes ([Wurtele & Drabman, 1984](https://www.sciencedirect.com/science/article/abs/pii/S000578948480009X)). The time was tightened gradually (8, 6, 5, then 4 min) and the class still missed it on roughly a quarter of days. The animation is our addition and is untested.
-- **Theme: `Juna` (the train is coming).** A bomb and a rocket share one flaw: everyone knows the exciting part happens at zero, so finishing early feels wrong. A train works the other way round: you have to be ready *before* it arrives.
-  - **Countdown:** A train travels along a track towards the station, passing one marker per minute. The distance left is the time left.
-  - **Ready in time (`Valmis!`):** The platform signal turns green, the train rolls in, the doors open and the group is aboard. It toots and sets off, with `Ehdittiin! 0:42 jäljellä`. This is the big payoff.
-  - **Time runs out (`0:00`):** The train toots softly and rolls past. The text is `Seuraava juna tulee pian`, with one tap for a short new round. Nobody has failed; there is always another train.
-  - It suits dressing especially well, because the group really is about to leave.
-- **Backup theme: `Jäätelö`.** An ice cream melts as time passes, and `Valmis!` saves what is left. The logic is just as clear, but watching it melt may itself reward waiting.
-- **`Valmis!` needs a one-second hold:** If a tap brings the train in, the quickest way to see it is to tap straight away. The teacher, or the last child ready, holds it.
+- **Theme: `Pamauspallo` (proposed, playable try-out made).** The flaw in a bomb or rocket is that the exciting part comes at zero. Here the bang *runs out*: a huge balloon stuffed with silly things slowly leaks air.
+  - **Countdown:** The balloon shrinks inside a dotted outline of its full size. The air left is the time left.
+  - **Ready in time (`Valmis!`):** The balloon swells and explodes. Paint splats, confetti and dozens of socks, rubber ducks, pancakes or underpants fly out and pile up, and one giant one smacks into the screen and slides down. **The more time left, the bigger the bang.**
+  - **Time runs out (`0:00`):** A tiny `Pih`, a limp balloon and one lonely sock. Deliberately the dullest thing in the tool, so waiting is never worth it.
+  - **Surprise contents:** What is inside changes each round, to keep it fresh.
+  - **Comfort:** A soft bass thump rather than a sharp crack, a mute button, no full-screen flashing, and a calmer version when the iPad's reduced motion setting is on.
+- **`Valmis!` needs a one-second hold:** The biggest bang comes from pressing early, so a stray tap must not set it off. The teacher, or the last child ready, holds it.
 - **Whole group only:** The group beats the clock together. Never use it to time one child against others.
 - **Fast presets:** Short challenge durations (`2 / 3 / 5 / 8 min`) + custom adjustment.
 
@@ -217,7 +217,7 @@ Eskarityokalut/
 Build one tool, use it with the class for about a week, then start the next. Each phase ends with something usable, checked on the classroom iPad.
 
 0. **iPad test page.** One plain page that reports: iPadOS version, wake lock, whether sound plays in silent mode, microphone level with the settings actually applied, and whether saved data survives a restart. **Gate:** if quiet, talking and loud do not separate clearly, `Äänimittari` is not built.
-1. **Thin shell + `Ajastin`.** Palette, fonts, sound, offline support, hub, and both timer modes with `Juna`. Fix the `Eskaripelit` cache deletion before publishing. *Done when:* the timer is right after the iPad sleeps, and works in airplane mode.
+1. **Thin shell + `Ajastin`.** Palette, fonts, sound, offline support, hub, and both timer modes with `Pamauspallo`. Fix the `Eskaripelit` cache deletion before publishing. *Done when:* the timer is right after the iPad sleeps, and works in airplane mode.
 2. **`Arpoja`.** Class list, dated absences, remembered turns, then pairs and teams, then the wheel animation. *Done when:* 10,000 simulated draws are even, nobody is drawn twice in a round, and absences clear the next day.
 3. **`Äänimittari`.** Only if phase 0 passed. *Done when:* a dropped pencil does not change the light, and sustained loud talk does within about 2 seconds.
 
@@ -225,7 +225,7 @@ Build one tool, use it with the class for about a week, then start the next. Eac
 
 ## 6. Open Decisions
 
-1. **`Haaste` theme:** `Juna`, or `Jäätelö`?
+1. **`Haaste` theme:** Is `Pamauspallo` right after trying it?
 2. **iPadOS version?** Below 18.4 the screen may sleep during a timer in the Home Screen app. The test page answers this.
 
 **Settled by default (easy to change):** the name stays `Eskarityökalut`.
