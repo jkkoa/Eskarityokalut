@@ -1,0 +1,260 @@
+/* Eskarityökalut — Paper-Cutout Design Palette, copied from Eskaripelit so both apps look the same.
+ * Tokens that only this app needs are in the block marked ESKARITYÖKALUT below.
+ * Single source of truth for all colors, radii, elevation, stage widths, and motion tokens.
+ *
+ * Visual language:
+ * - Faint cool page, pure white cards, zero paper tint or texture, so the pictures stay vivid.
+ * - What you tap is soft blue (--tap) with a darker edge (--edge); tiles that hold colour shapes or pictures stay white,
+ *   Hub tiles included. Each Hub icon is one big shape from its game in at most two strong illustration colors.
+ * - Exact Nanobanana illustration colors: Petrol (#215A60), Yellow (#FFC928),
+ *   Coral (#F15346), Green (#3CA366), Mist (#C7D6D8).
+ * - Selective darker tonal borders on interactive tiles & Hub stamps (never harsh charcoal),
+ *   while keeping static Setup & Stage sheets calm and borderless.
+ * - Zero risograph sideways offsets, zero soy-ink grain.
+ * - Semantic rules:
+ *   - Answer feedback: the card stays white and gets a thick frame (green right, yellow try again).
+ *   - Correct / Aloita / Next / Completed ✓: Leaf Green (--sage).
+ *   - Chosen setup option & gentle Kid Retry cue (NEVER red): Sunny Yellow (--ochre).
+ *   - Wrong kid answers sink calmly into muted neutral (--muted-fill / --muted-ink).
+ *   - Teacher Taulu controls & reveals: Soft Slate-Petrol (--accent).
+ */
+
+:root {
+  /* Faint Cool Page */
+  --bg-page: #F1F6F7;
+  --bg-game: #F1F6F7;
+  --bg-page-veil: rgba(241, 246, 247, 0.94);
+
+  --surface: #FFFFFF;
+  --tap: var(--tile-mist);
+  --edge: var(--tile-mist-under);
+  --surface-soft: #C7D6D8;
+  --surface-soft-riso: #9EB5B9;
+
+  /* Muted Neutral Chrome (Disabled & tried states) */
+  --muted-fill: #E3E7E6;
+  --muted-under: #C3CECE;
+  --muted-ink: #7A9599;
+
+  --border: #C4D0CF;
+  --border-strong: #9DB1B5;
+  --outline: #215A60;
+  --outline-soft: #4F767B;
+
+  --btn-disabled-bg: #E2E7E6;
+  --btn-disabled-ink: #869EA2;
+
+  /* Deep Petrol Teal Ink (exact illustration dark tone) */
+  --ink: #215A60;
+  --ink-deep: #174348;
+  --ink-line: #215A60;
+  --ink-soft: #4E757A;
+  --ink-faded: #809BA0;
+
+  /* Lead Highlight: Petrol Teal */
+  --brand: #215A60;
+  --brand-deep: #163E42;
+  --brand-soft: #DCE8EA;
+  --brand-riso: #8AAAB0;
+  --brand-ink: #174348;
+  --brand-border: rgba(33, 90, 96, 0.36);
+  --brand-dot: rgba(33, 90, 96, 0.14);
+
+  /* Teacher Taulu: Soft Slate-Petrol */
+  --accent: #466974;
+  --accent-deep: #2E4952;
+  --accent-soft: #E0EBEE;
+  --accent-riso: #93B0B9;
+  --accent-ink: #29414A;
+
+  /* Correct / Aloita / Next / Completed ✓: Leaf Green (matched to illustrations) */
+  --sage: #2E8450;
+  --sage-deep: #216340;
+  --sage-soft: #D9EFE0;
+  --sage-riso: #7FB693;
+
+  /* Chosen Setup Option & Gentle Kid Retry (sole retry cue — NEVER red): Sunny Yellow */
+  --ochre: #FFC928;
+  --ochre-deep: #CFA014;
+  --ochre-soft: #FBF0C4;
+  --ochre-riso: #D7B44C;
+  --ochre-ink: #5A4106;
+
+  /* Exact Illustration-Matched Paper-Cutout Art Palette */
+  --cutout-petrol: #215A60;
+  --cutout-yellow: #FFC928;
+  --cutout-coral: #F15346;
+  --cutout-green: #3CA366;
+  --cutout-mist: #C7D6D8;
+  --cutout-caramel: #AD6B15;
+
+  /* Soft Cardstock Tints + Darker Tonal Borders (loops & rewards) */
+  --tile-mist: #CFDFE3;
+  --tile-mist-under: #6C8C96;
+  --tile-butter: #FAEBBA;
+  --tile-butter-under: #CFAF4D;
+  --tile-sage: #D5ECD9;
+  --tile-sage-under: #82B391;
+  --tile-blush: #F7D7CE;
+  --tile-blush-under: #CE8E7F;
+  --tile-sand: #F2DFC6;
+  --tile-sand-under: #C8A275;
+
+  /* Crayon Loop / Legacy Token Mappings (harmonized to Paper-Cutout palette) */
+  --crayon-butter: var(--tile-butter);
+  --crayon-butter-riso: var(--tile-butter-under);
+  --crayon-sky: #D8EBF0;
+  --crayon-sky-riso: #94BFC9;
+  --crayon-sage: var(--tile-sage);
+  --crayon-sage-riso: var(--tile-sage-under);
+  --crayon-apricot: #FBE6D1;
+  --crayon-apricot-riso: #D7AE86;
+  --crayon-berry: #F6DCE2;
+  --crayon-berry-riso: #D09BA8;
+  --crayon-coral: var(--tile-blush);
+  --crayon-coral-riso: var(--tile-blush-under);
+  --crayon-lavender: #E5E0F3;
+  --crayon-lavender-riso: #AFA4D3;
+  --crayon-sand: var(--tile-sand);
+  --crayon-sand-riso: var(--tile-sand-under);
+  --crayon-periwinkle: var(--tile-mist);
+  --crayon-periwinkle-riso: var(--tile-mist-under);
+  --crayon-pistachio: var(--tile-sage);
+  --crayon-pistachio-riso: var(--tile-sage-under);
+
+  /* Accent Tokens for Hub Icons & Multi-Loop Highlights */
+  --art-coral: #F15346;
+  --art-sky: #3B8FA3;
+  --art-sage: #3CA366;
+  --art-berry: #C96D82;
+  --art-ochre: #FFC928;
+  --art-fjord: #215A60;
+  --art-lavender: #7C73B4;
+  --lavender-ink: #3E3768;
+
+  /* Kello: colour-coded like the classroom teaching clock (red hour hand + numerals, petrol minute hand + dots) */
+  --clock-hour: var(--cutout-coral);
+  --clock-minute: var(--cutout-petrol);
+
+  /* Layer 1 Atmosphere & Veils */
+  --mist-slip-back: #DCE8EA;
+  --mist-slip-front: #E8EEEF;
+  --excluded-veil: rgba(255, 255, 255, 0.66);
+
+  /* Subtle Structural Dividers */
+  --sheet-divider: #E6E3DC;
+  --rail-border: #E0DDD6;
+
+  /* Clean, Warm Rounded Paper-Cutout Radii */
+  --radius-tray: 28px;
+  --radius-card: 26px;
+  --radius-art: 22px;
+  --radius-tile: 16px;
+  --radius-btn: 14px;
+  --radius-control: 12px;
+  --radius-thumb: 12px;
+  --radius-dot: 50%;
+  --radius-pill: 999px;
+
+  /* Selective Tonal Border & Straight-Down Cardstock Depth Scale */
+  --stroke-w: 2px;
+  --stroke-w-soft: 1.75px;
+  --slot-stroke: 2px;
+  --frame-w: 9px;
+  --offset-sm-x: 0px;
+  --offset-sm-y: 2px;
+  --offset-md-x: 0px;
+  --offset-md-y: 3px;
+  --offset-lg-x: 0px;
+  --offset-lg-y: 4px;
+
+  /* Soft Paper-on-Paper Elevation & Backdrops */
+  --shadow-sheet: 0 2px 12px rgba(33, 90, 96, 0.05), 0 1px 2px rgba(33, 90, 96, 0.04);
+  --shadow-tile: 0 3px 10px rgba(33, 90, 96, 0.06);
+  --shadow-btn: 0 2px 6px rgba(33, 90, 96, 0.06);
+  --shadow-badge: 0 4px 12px rgba(33, 90, 96, 0.1);
+  --shadow-card: 0 4px 16px rgba(33, 90, 96, 0.06), 0 1px 3px rgba(33, 90, 96, 0.04);
+  --shadow-modal: 0 14px 36px rgba(23, 67, 72, 0.14);
+  --shadow-end: 0 16px 40px rgba(23, 67, 72, 0.14);
+  --backdrop: rgba(23, 67, 72, 0.24);
+
+  /* Tactile 3D Lip Depths */
+  --lip-sm: 2px;
+  --lip-md: 3px;
+  --lip-lg: 4px;
+
+  /* Stage Width Presets (iPad + 65" Clevertouch Taulu) */
+  --stage-sm: 660px;
+  --stage-md: 790px;
+  --stage-lg: 960px;
+  --stage-taulu-sm: 940px;
+  --stage-taulu-md: 1180px;
+  --stage-taulu-lg: 1440px;
+
+  /* Keyboard Focus Ring */
+  --focus-offset: 3px;
+  --focus-width: 3px;
+
+  /* Motion Tokens — THE ONLY FILE WHERE RAW CSS DURATIONS LIVE */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-stage-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-soft: cubic-bezier(0.3, 0, 0.3, 1); /* starts and lands gently: content changes that should not feel abrupt */
+  --ease-press: cubic-bezier(0.2, 0, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
+  --dur-zero: 0ms;
+  --dur-press-in: 85ms;
+  --dur-curtain: 140ms;
+  --dur-press-out: 240ms;
+  --dur-fast: 210ms;
+  --dur-quick: 310ms;
+  --dur-nudge: 320ms;
+  --dur-tap-pop: 360ms;
+  --dur-settle: 410ms;
+  --dur-emphasis: 500ms;
+  --dur-stage-out: 180ms;
+  --dur-stage-in: 360ms;
+  --dur-celebrate: 720ms;
+  --dur-sunburst: 880ms;
+  --dur-sunburst-delay: 90ms;
+  --dur-stamp: 580ms;
+  --dur-wiggle: 560ms;
+  --dur-hold: 2000ms;
+  --dur-hop: 780ms;
+  --dur-turn-out: 210ms; /* next question: the old one is fully gone before the new one starts, so the two never show at once */
+  --dur-turn-in: 460ms;
+  --dur-swap-out: 150ms; /* same idea, quicker, for the pause card and End screen */
+  --dur-cross-delay: 150ms;
+  --dur-morph: 240ms; /* stage card growing into / out of the End screen */
+  --stagger-step: 60ms;
+
+  /* Motion Scale: 1 = full movement, 0 under prefers-reduced-motion */
+  --motion: 1;
+  --rise-sm: calc(var(--motion) * 5px);
+  --rise-md: calc(var(--motion) * 10px);
+  --rise-lg: calc(var(--motion) * 16px);
+  --zoom-xs: calc(1 - var(--motion) * 0.02);
+  --zoom-sm: calc(1 - var(--motion) * 0.04);
+  --zoom-md: calc(1 - var(--motion) * 0.1);
+  --zoom-lg: calc(1 - var(--motion) * 0.2);
+
+  /* ESKARITYÖKALUT: motion of the timers and the hold buttons */
+  --dur-digit: 160ms;
+  --dur-hold-relax: 220ms;
+  --dur-burst: 700ms;
+  --dur-reveal: 620ms;
+  --dur-reveal-delay: 160ms;
+  --ease-burst: cubic-bezier(0.2, 1.6, 0.4, 1);
+  --ease-reveal: cubic-bezier(0.34, 1.5, 0.64, 1);
+
+  /* Typography */
+  --font-main: 'EskariReader', 'Nunito', 'Avenir Next', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion: 0;
+    --dur-cross-delay: 0ms;
+    --dur-morph: 0ms;
+  }
+}
