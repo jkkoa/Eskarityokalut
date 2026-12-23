@@ -5,7 +5,6 @@
   let open = null;
 
   function show(entry) {
-    UI.shield();
     open?.tool.close();
     open = entry;
     hub.classList.toggle('is-on', !entry);
@@ -17,10 +16,10 @@
     const tile = document.createElement('button');
     tile.className = 'tile';
     tile.innerHTML = `${window.HubIcons[entry.id]}<span>${entry.name}</span>`;
-    tile.addEventListener('click', () => show(entry));
+    tile.addEventListener('click', () => { UI.shield(); show(entry); });
     hub.append(tile);
   }
-  for (const button of document.querySelectorAll('[data-home]')) button.addEventListener('click', () => show(null));
+  for (const button of document.querySelectorAll('[data-home]')) button.addEventListener('click', () => { UI.shield(); show(null); });
 
   const FORGET_AFTER_MS = 10 * 60 * 1000;
   show(RunningTimer.restore(FORGET_AFTER_MS) ? TOOLS[0] : null);
