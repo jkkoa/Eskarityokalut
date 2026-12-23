@@ -55,6 +55,8 @@ Mirror the proven architecture and visual craft of `Eskaripelit`, adapted for **
   - Color-vision-deficiency (CVD) safe states (position + shape/icon reinforce color).
   - Zero raw hex colors or raw CSS durations outside `shared/palette.css`.
   - Character-free frameless Hub: clean square white tiles directly on the pale page, each with one crisp two-color graphic and the tool name underneath. Zero mascots, zero emojis.
+- **Only essential text:** No titles, instructions, praise or status lines inside a tool. Use a number, an icon or a shape first, and a word only when nothing else is clear (such as `Valmis!`). Icon buttons still carry a hidden label for VoiceOver.
+- **Restricted palette:** Inside a tool use only white, mist, petrol, yellow, coral and green. Pastels are for wheel wedges only.
 - **Classroom touch & hardware hygiene:**
   - Ghost-click shield, resting-palm tolerance, iOS gesture prevention (`touch-action: none`).
   - Layouts for iPad portrait and landscape. The timer, light and wheel fill the screen so they read from across the room.
@@ -81,9 +83,11 @@ Two 1-tap modes tailored to two distinct real-world preschool scenarios — no t
 #### Mode A: `Ajastin` (Time Timer Clone — Anticipating Transitions)
 - **Evidence & rationale:** A visible Time Timer lowered anticipatory anxiety and off-task behaviour in 44 French children aged 7–9 during a 5-minute maths test, with no change in performance ([Hallez & Vallier, 2025](https://pmc.ncbi.nlm.nih.gov/articles/PMC12731990/)). It did not study transitions or 6-year-olds, so its use here is a reasonable extension, not a proven effect.
 - **Design:**
-  - Large proportional disappearing disk (Petrol/Sage shifting calmly to warm Ochre in the final stretch — never alarming flashing red).
+  - Large proportional disappearing disc in coral, as on the classic Time Timer. It never flashes.
   - 1-tap duration presets (`3 / 5 / 10 / 15 / 20 min`) plus direct drag/tap adjustment on the dial.
-  - **One fixed 20-minute face**, so five minutes is always the same size and children learn what it looks like. On a 60-minute face, 3 minutes is too thin a sliver to read across the room. Longer times switch to a clearly different 60-minute face.
+  - **The dial fills the screen** in both orientations; controls sit beside it (landscape) or below it (portrait).
+  - **Classic Time Timer layout:** white face, `0` at the top, numbers running anticlockwise, coral disc shrinking clockwise. The rim, dots and hub come from the clock in `Eskaripelit`'s `Kello`.
+  - **The face follows the time:** 5, 20 or 60 minutes, whichever is the smallest that fits. Short times then fill the dial instead of being a thin sliver. The numbers always show which face it is.
   - `+1 min` while running, for when an activity needs a little longer.
   - Optional toggle for numeric `MM:SS` readout (useful for teachers, hideable when pure spatial time is preferred).
   - Soft marimba chime at `0:00` (mutable).
@@ -91,15 +95,14 @@ Two 1-tap modes tailored to two distinct real-world preschool scenarios — no t
 
 #### Mode B: `Haaste` (Beat-the-Timer Motivator — Dressing & Cleanup)
 - **Evidence & rationale:** In one preschool class of 18, a plain buzzer cut clean-up from about 11.6 to 4.3 minutes, for a full year and without prizes ([Wurtele & Drabman, 1984](https://www.sciencedirect.com/science/article/abs/pii/S000578948480009X)). The time was tightened gradually (8, 6, 5, then 4 min) and the class still missed it on roughly a quarter of days. The animation is our addition and is untested.
-- **Theme: `Pamauspallo` (proposed, playable try-out made).** The flaw in a bomb or rocket is that the exciting part comes at zero. Here the bang *runs out*: a huge balloon stuffed with silly things slowly leaks air.
-  - **Countdown:** The balloon shrinks inside a dotted outline of its full size. The air left is the time left.
-  - **Ready in time (`Valmis!`):** The balloon swells and explodes. Paint splats, confetti and dozens of socks, rubber ducks, pancakes or underpants fly out and pile up, and one giant one smacks into the screen and slides down. **The more time left, the bigger the bang.**
-  - **Time runs out (`0:00`):** A tiny `Pih`, a limp balloon and one lonely sock. Deliberately the dullest thing in the tool, so waiting is never worth it.
-  - **Surprise contents:** What is inside changes each round, to keep it fresh.
+- **Look: the same large Time Timer disc as Mode A**, plus one `Valmis!` button. No separate theme screen, so the time is always the biggest thing on the display.
+  - **Ready in time (`Valmis!`):** The coral that is left swells and bursts into paper confetti and a few striped socks, with flat colour shapes behind. **The more time left, the bigger the burst**, so the fun part runs out instead of arriving at zero.
+  - **Time runs out (`0:00`):** The disc is simply empty, with a tiny puff and a soft low note. Deliberately dull, so waiting is never worth it.
+  - **Tone:** Playful, not absurd. Socks are the one silly thing.
   - **Comfort:** A soft bass thump rather than a sharp crack, a mute button, no full-screen flashing, and a calmer version when the iPad's reduced motion setting is on.
 - **`Valmis!` needs a one-second hold:** The biggest bang comes from pressing early, so a stray tap must not set it off. The teacher, or the last child ready, holds it.
 - **Whole group only:** The group beats the clock together. Never use it to time one child against others.
-- **Fast presets:** Short challenge durations (`2 / 3 / 5 / 8 min`) + custom adjustment.
+- **Fast presets:** Short challenge durations (`2 / 3 / 5 / 10 min`) + custom adjustment.
 
 ---
 
@@ -217,7 +220,7 @@ Eskarityokalut/
 Build one tool, use it with the class for about a week, then start the next. Each phase ends with something usable, checked on the classroom iPad.
 
 0. **iPad test page.** One plain page that reports: iPadOS version, wake lock, whether sound plays in silent mode, microphone level with the settings actually applied, and whether saved data survives a restart. **Gate:** if quiet, talking and loud do not separate clearly, `Äänimittari` is not built.
-1. **Thin shell + `Ajastin`.** Palette, fonts, sound, offline support, hub, and both timer modes with `Pamauspallo`. Fix the `Eskaripelit` cache deletion before publishing. *Done when:* the timer is right after the iPad sleeps, and works in airplane mode.
+1. **Thin shell + `Ajastin`.** Palette, fonts, sound, offline support, hub, and both timer modes. Fix the `Eskaripelit` cache deletion before publishing. *Done when:* the timer is right after the iPad sleeps, and works in airplane mode.
 2. **`Arpoja`.** Class list, dated absences, remembered turns, then pairs and teams, then the wheel animation. *Done when:* 10,000 simulated draws are even, nobody is drawn twice in a round, and absences clear the next day.
 3. **`Äänimittari`.** Only if phase 0 passed. *Done when:* a dropped pencil does not change the light, and sustained loud talk does within about 2 seconds.
 
@@ -225,7 +228,7 @@ Build one tool, use it with the class for about a week, then start the next. Eac
 
 ## 6. Open Decisions
 
-1. **`Haaste` theme:** Is `Pamauspallo` right after trying it?
+1. **`Haaste` burst:** Is the size and tone right after trying it?
 2. **iPadOS version?** Below 18.4 the screen may sleep during a timer in the Home Screen app. The test page answers this.
 
 **Settled by default (easy to change):** the name stays `Eskarityökalut`.

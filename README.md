@@ -8,7 +8,7 @@ Esikoulun (6–7 v.) opettajan luokkatyökalut iPadille (vaaka & pysty). Täysin
 
 Rakennusjärjestyksessä:
 
-1. **Ajastin** — Time Timer -tyylinen kiekkoajastin sekä ryhmän yhteinen **Haaste**-tila (ehditäänkö ennen kuin pallosta loppuu ilma?) pukemiseen ja siivoukseen.
+1. **Ajastin** — Time Timer -tyylinen kiekkoajastin sekä ryhmän yhteinen **Haaste**-tila (`Valmis!` ennen kuin aika loppuu) pukemiseen ja siivoukseen.
 2. **Arpoja** — Onnenpyörä sekä pari- ja ryhmäjako. Muistaa päivästä toiseen, kenen vuoro on jo ollut, ja jättää poissaolijat pois.
 3. **Äänimittari** — Liikennevalo (`Vihreä` = kuiskaus/hiljainen, `Keltainen` = normaali puheääni, `Punainen` = liian kova/ulkoääni) lyhyisiin, valittuihin hetkiin. Ei tallenna ääntä.
 
