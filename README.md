@@ -6,9 +6,14 @@ Esikoulun (6–7 v.) opettajan luokkatyökalut iPadille (vaaka & pysty) ja 65" C
 
 ## Suunnitellut työkalut
 
-1. **Ajastin** — Selkeä Time Timer -tyylinen suhteellinen kiekkoajastin sekä leikkisä **Haaste**-tila (esim. pukemiseen ja siivoukseen) käännetyllä palkitsemislogiikalla.
-2. **Äänimittari** — Liikennevalopohjainen äänenvoimakkuusmittari (`Vihreä` = kuiskaus/hiljainen, `Keltainen` = normaali puheääni, `Punainen` = liian kova/ulkoääni) valittavalla tavoitetasolla, rauhallisella keskiarvoistuksella ja laitekohtaisella kalibroinnilla. Ei tallenna ääntä.
-3. **Arpoja** — Onnenpyörä sekä pari- ja ryhmäjako. Tukee paikallisesti laitteelle tallennettua ryhmän etunimilistaa (päiväkohtaisella poissaolomerkinnällä) sekä valmiita numero-, kirjain- ja omia listoja.
+Rakennusjärjestyksessä:
+
+1. **Ajastin** — Time Timer -tyylinen kiekkoajastin sekä ryhmän yhteinen **Haaste**-tila pukemiseen ja siivoukseen.
+2. **Arpoja** — Onnenpyörä sekä pari- ja ryhmäjako. Muistaa päivästä toiseen, kenen vuoro on jo ollut, ja jättää poissaolijat pois.
+3. **Pistekierto** — Pistetyöskentelyn ryhmät, pisteet ja aika samassa näkymässä.
+4. **Äänimittari** — Liikennevalo (`Vihreä` = kuiskaus/hiljainen, `Keltainen` = normaali puheääni, `Punainen` = liian kova/ulkoääni) lyhyisiin, valittuihin hetkiin. Ei tallenna ääntä.
+5. **Hengitys** — Minuutin rauhoittumishetki neljällä hitaalla hengityksellä.
+6. **Äänestys** — Ryhmän yhteinen äänestys, josta syntyy pylväskuvio.
 
 ## Perusperiaatteet
 
