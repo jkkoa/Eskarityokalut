@@ -11,14 +11,14 @@
 #wheel .rim, #wheel .hub { fill: var(--ink); }
 #wheel .blank { fill: var(--surface); }
 #wheel .wedge { stroke: var(--surface); stroke-width: 6; stroke-linejoin: round; }
-#wheel text { font-family: var(--font-main); font-weight: 700; text-anchor: end; }
+#wheel text { font-family: var(--font-main); font-weight: 700; fill: var(--ink); text-anchor: end; }
 #wheel-needle { position: absolute; top: 44%; right: -4.5%; width: 13%; height: 12%; overflow: visible; transform-origin: 92% 50%; pointer-events: none; }
 
 #winner { position: absolute; z-index: 2; inset: 0; border: 0; background: none; transform: none; }
 #winner:focus-visible { outline: 0; }
 #winner-paper {
-  --size: min(calc(88vw / var(--em)), calc(var(--vh) * 38));
-  padding: 0.16em 0.45em 0.2em;
+  --size: min(calc(88vw / var(--em)), calc(var(--vh) * 34));
+  padding: 0.22em 0.7em 0.26em;
   border-radius: var(--radius-tray);
   box-shadow: var(--shadow-modal);
   font-size: var(--size);

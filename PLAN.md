@@ -159,7 +159,7 @@ Wooden name sticks (`nimitikut`) are hard to beat for a single draw. The wheel e
 
 #### The Wheel
 - **Start:** Flick the wheel or tap it. There is no start button; the middle is a small petrol hub, like on the `Ajastin` dial. Turning it slowly by hand draws nobody.
-- **Look:** Wedges in the app's own colours: coral, yellow, green, mist and petrol. Neighbours never share a colour. The needle is at three o'clock, so the name there reads straight.
+- **Look:** Wedges only in white, yellow and mist, because petrol names have good contrast on all three (on coral and green neither petrol nor white text does). Neighbours never share a colour. The needle is coral, the only strong accent. Names keep clear space on every side of the wedge. The needle is at three o'clock, so the name there reads straight.
 - **Fair:** The winner is drawn first with `crypto.getRandomValues`, and the wheel then turns to it in about 3.4 s, with a soft wooden click per wedge.
 - **The winner:** The wedge's paper grows over the wheel. Its letters hop once and one of them turns a somersault. No confetti. Tap to close it.
 - **A drawn name leaves the wheel,** and its wedge closes up. This is remembered across days. After the last name everyone comes back. It can be turned off in the settings.

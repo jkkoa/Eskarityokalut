@@ -4,9 +4,7 @@ window.ArpojaWheel = ({ onEmpty }) => {
   const $ = id => document.getElementById(id);
   const Lists = window.ArpojaLists;
   const box = $('wheel-box'), wheel = $('wheel'), needle = $('wheel-needle'), winner = $('winner'), paper = $('winner-paper');
-  const PAPERS = ['coral', 'yellow', 'green', 'mist', 'petrol'];
-  const fillOf = paper => `var(--cutout-${paper})`;
-  const inkOf = paper => (paper === 'yellow' || paper === 'mist' ? 'var(--ink)' : 'var(--surface)');
+  const PAPERS = ['var(--surface)', 'var(--cutout-yellow)', 'var(--cutout-mist)'];   // petrol names read well on all three
   const R = 462, HUB = 40, LABEL_R = 424;
   const SPIN_MS = 3400, CALM_MS = 700, PAUSE_MS = 260;
   const FLICK = 110;        // degrees per second: slower than this only turns the wheel by hand
@@ -30,12 +28,12 @@ window.ArpojaWheel = ({ onEmpty }) => {
   /* Largest size at which every label stays inside its wedge */
   function labelSize(count) {
     const half = Math.PI / Math.max(count, 1);
-    const line = wedges.some(({ item }) => /[ÅÄÖ]/.test(item)) ? 1.15 : 0.92;   // room for the dots above capitals
+    const LINE = 1.35;   // clear space above and below the name, also at its narrow end
     const fits = s => wedges.every(({ item }) => {
       const inner = LABEL_R - width(item) * s;
-      return inner > HUB + 14 && (half >= Math.PI / 2 || s * line <= 2 * inner * Math.tan(half));
+      return inner > HUB + 40 && (half >= Math.PI / 2 || s * LINE <= 2 * inner * Math.tan(half));
     });
-    let low = 8, high = 150;
+    let low = 8, high = 120;
     for (let i = 0; i < 12; i++) { const mid = (low + high) / 2; if (fits(mid)) low = mid; else high = mid; }
     return low;
   }
@@ -59,14 +57,14 @@ window.ArpojaWheel = ({ onEmpty }) => {
       w.start = at;
       w.span = span;
       add('path', {
-        fill: fillOf(w.paper), class: 'wedge',
+        fill: w.paper, class: 'wedge',
         d: span > 359.9 ? `M${R} 0A${R} ${R} 0 1 1 ${-R} 0A${R} ${R} 0 1 1 ${R} 0Z`
           : `M0 0L${xy(at, R)}A${R} ${R} 0 ${span > 180 ? 1 : 0} 1 ${xy(at + span, R)}Z`
       });
       at += span;
     }
     for (const w of wedges) {
-      add('text', { fill: inkOf(w.paper), x: LABEL_R, dy: '0.34em', 'font-size': size.toFixed(1), opacity: w.w.toFixed(2), transform: `rotate(${(w.start + w.span / 2).toFixed(2)})` }, w.item);
+      add('text', { x: LABEL_R, dy: '0.34em', 'font-size': size.toFixed(1), opacity: w.w.toFixed(2), transform: `rotate(${(w.start + w.span / 2).toFixed(2)})` }, w.item);
     }
     add('circle', { r: HUB, class: 'hub' });
     wheel.replaceChildren(parts);
@@ -84,10 +82,8 @@ window.ArpojaWheel = ({ onEmpty }) => {
     /* Neighbours never share a colour, also after names have left between them */
     const on = wedges.filter(w => w.to);
     on.forEach((w, i) => {
-      const previous = on[i - 1]?.paper, next = on[(i + 1) % on.length].paper;
-      if (w.paper === previous || (i === on.length - 1 && i > 0 && w.paper === on[0].paper)) {
-        w.paper = PAPERS.find(p => p !== previous && p !== next && p !== on[0].paper) ?? w.paper;
-      }
+      const previous = on[i - 1]?.paper, first = i > 0 && i === on.length - 1 ? on[0].paper : null;
+      if (w.paper === previous || w.paper === first) w.paper = PAPERS.find(p => p !== previous && p !== first);
     });
     draw();
     under = at();
@@ -132,10 +128,8 @@ window.ArpojaWheel = ({ onEmpty }) => {
   /* The winner: the wedge's paper grows over the wheel and its letters hop once. One of them turns a somersault. */
   function show(item) {
     const chars = Array.from(item), flip = Lists.random(chars.length);
-    const colour = wedges.find(w => w.item === item).paper;
-    paper.style.background = fillOf(colour);
-    paper.style.color = inkOf(colour);
-    paper.style.setProperty('--em', (width(item) + 0.9).toFixed(3));
+    paper.style.background = wedges.find(w => w.item === item).paper;
+    paper.style.setProperty('--em', (width(item) + 1.4).toFixed(3));
     paper.replaceChildren(...chars.map((c, i) => {
       const b = document.createElement('b');
       b.textContent = c;
