@@ -1,17 +1,19 @@
-/* Arpoja, mode A — the wheel. Flick it, or tap the green centre.
+/* Arpoja — the wheel. Flick it, or just tap it.
  * The winner is drawn fairly first, and the wheel then turns to it. */
-window.ArpojaWheel = () => {
+window.ArpojaWheel = ({ onEmpty }) => {
   const $ = id => document.getElementById(id);
   const Lists = window.ArpojaLists;
   const box = $('wheel-box'), wheel = $('wheel'), needle = $('wheel-needle'), winner = $('winner'), paper = $('winner-paper');
-  const TINTS = ['butter', 'sky', 'coral', 'sage', 'lavender', 'apricot', 'berry'].map(t => `var(--crayon-${t})`);
-  const R = 468, HUB = 96, LABEL_R = 428;
+  const PAPERS = ['coral', 'yellow', 'green', 'mist', 'petrol'];
+  const fillOf = paper => `var(--cutout-${paper})`;
+  const inkOf = paper => (paper === 'yellow' || paper === 'mist' ? 'var(--ink)' : 'var(--surface)');
+  const R = 462, HUB = 40, LABEL_R = 424;
   const SPIN_MS = 3400, CALM_MS = 700, PAUSE_MS = 260;
   const FLICK = 110;        // degrees per second: slower than this only turns the wheel by hand
-  const TICK_GAP_MS = 38;
+  const TICK_GAP_MS = 38, TAP_PX = 8;
 
-  let wedges = [];          // { item, tint, w, to }: w glides towards `to`, so a used wedge closes up
-  let listId = null, rot = 0, under = null, kick = 0, kickDir = 1, tickAt = 0;
+  let wedges = [];          // { item, paper, w, to }: w glides towards `to`, so a used wedge closes up
+  let group = null, rot = 0, under = null, kick = 0, kickDir = 1, tickAt = 0;
   let phase = 'idle';       // idle → spin → land → shown → idle
   let spin = null, grab = null, landAt = 0;
 
@@ -57,28 +59,36 @@ window.ArpojaWheel = () => {
       w.start = at;
       w.span = span;
       add('path', {
-        fill: w.tint, class: 'wedge',
+        fill: fillOf(w.paper), class: 'wedge',
         d: span > 359.9 ? `M${R} 0A${R} ${R} 0 1 1 ${-R} 0A${R} ${R} 0 1 1 ${R} 0Z`
           : `M0 0L${xy(at, R)}A${R} ${R} 0 ${span > 180 ? 1 : 0} 1 ${xy(at + span, R)}Z`
       });
       at += span;
     }
     for (const w of wedges) {
-      add('text', { x: LABEL_R, dy: '0.34em', 'font-size': size.toFixed(1), opacity: w.w.toFixed(2), transform: `rotate(${(w.start + w.span / 2).toFixed(2)})` }, w.item);
+      add('text', { fill: inkOf(w.paper), x: LABEL_R, dy: '0.34em', 'font-size': size.toFixed(1), opacity: w.w.toFixed(2), transform: `rotate(${(w.start + w.span / 2).toFixed(2)})` }, w.item);
     }
+    add('circle', { r: HUB, class: 'hub' });
     wheel.replaceChildren(parts);
   }
 
-  /* Takes the wedges from the list. When a turn has been used its wedge closes; otherwise the change is instant. */
+  /* Takes the wedges from the group. A drawn name closes up and a returning one opens; another group appears at once. */
   function sync(glide) {
-    const all = Lists.items(), left = Lists.left();
-    if (listId !== Lists.current()) { listId = Lists.current(); glide = false; }
-    const before = new Map(wedges.map(w => [w.item, w.w]));
-    wedges = all.map((item, i) => {
-      const to = left.includes(item) ? 1 : 0;
-      const last = i === all.length - 1 && i > 1 && i % TINTS.length === 0;   // not the same colour as its neighbour
-      return { item, tint: TINTS[last ? 3 : i % TINTS.length], w: glide && !UI.isCalm() ? before.get(item) ?? 0 : to, to };
+    const left = Lists.left(), now = Lists.current();   // left() first: it brings everyone back after the last name
+    if (group !== now?.id) { group = now?.id; glide = false; }
+    const before = new Map(wedges.map(w => [w.item, w]));
+    wedges = (now?.items ?? []).map((item, i) => {
+      const to = left.includes(item) ? 1 : 0, old = before.get(item);
+      return { item, paper: old?.paper ?? PAPERS[i % PAPERS.length], w: glide && !UI.isCalm() ? old?.w ?? 0 : to, to };
     }).filter(w => w.w || w.to);
+    /* Neighbours never share a colour, also after names have left between them */
+    const on = wedges.filter(w => w.to);
+    on.forEach((w, i) => {
+      const previous = on[i - 1]?.paper, next = on[(i + 1) % on.length].paper;
+      if (w.paper === previous || (i === on.length - 1 && i > 0 && w.paper === on[0].paper)) {
+        w.paper = PAPERS.find(p => p !== previous && p !== next && p !== on[0].paper) ?? w.paper;
+      }
+    });
     draw();
     under = at();
   }
@@ -102,7 +112,7 @@ window.ArpojaWheel = () => {
 
   function start(speed = 0) {
     if (phase !== 'idle') return;
-    if (!wedges.length) { api.onEmpty(); return; }
+    if (!wedges.length) { onEmpty(); return; }
     sync(false);
     const w = wedges[Lists.random(wedges.length)];
     const calm = UI.isCalm();
@@ -122,7 +132,9 @@ window.ArpojaWheel = () => {
   /* The winner: the wedge's paper grows over the wheel and its letters hop once. One of them turns a somersault. */
   function show(item) {
     const chars = Array.from(item), flip = Lists.random(chars.length);
-    paper.style.background = wedges.find(w => w.item === item)?.tint;
+    const colour = wedges.find(w => w.item === item).paper;
+    paper.style.background = fillOf(colour);
+    paper.style.color = inkOf(colour);
     paper.style.setProperty('--em', (width(item) + 0.9).toFixed(3));
     paper.replaceChildren(...chars.map((c, i) => {
       const b = document.createElement('b');
@@ -142,14 +154,15 @@ window.ArpojaWheel = () => {
     return Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2) * 180 / Math.PI;
   }
   box.addEventListener('pointerdown', e => {
-    if (grab || phase !== 'idle' || e.target.closest('#spin')) return;
-    if (!wedges.length) { api.onEmpty(); return; }
-    grab = { id: e.pointerId, last: angle(e), trail: [{ t: performance.now(), rot }] };
+    if (grab || phase !== 'idle') return;
+    grab = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, last: angle(e), trail: [{ t: performance.now(), rot }] };
     box.setPointerCapture(e.pointerId);
   });
   box.addEventListener('pointermove', e => {
     if (grab?.id !== e.pointerId) return;
+    if (!grab.moved && Math.hypot(e.clientX - grab.x, e.clientY - grab.y) < TAP_PX) return;
     const a = angle(e), now = performance.now();
+    if (!grab.moved) { grab.moved = true; grab.last = a; }
     turnTo(rot + mod(a - grab.last + 180, 360) - 180, now);
     grab.last = a;
     grab.trail.push({ t: now, rot });
@@ -157,18 +170,21 @@ window.ArpojaWheel = () => {
   });
   const letGo = (e, cancelled) => {
     if (grab?.id !== e.pointerId) return;
-    const [first] = grab.trail;
+    const { moved, trail: [first] } = grab;
     const speed = (rot - first.rot) / Math.max(performance.now() - first.t, 16) * 1000;
     grab = null;
-    if (!cancelled && Math.abs(speed) > FLICK) start(speed);
+    if (cancelled) return;
+    if (!moved) start(); else if (Math.abs(speed) > FLICK) start(speed);
   };
   box.addEventListener('pointerup', e => letGo(e, false));
   box.addEventListener('pointercancel', e => letGo(e, true));
-  $('spin').addEventListener('click', () => start());
-  winner.addEventListener('click', () => { UI.shield(); setPhase('idle'); sync(true); });
+  box.addEventListener('click', e => { if (e.detail === 0) start(); });   // keyboard and VoiceOver
+  const back = () => { UI.shield(); setPhase('idle'); sync(true); };
+  winner.addEventListener('click', back);
 
-  const api = {
-    onEmpty() {},
+  return {
+    /* Everyone back on the wheel */
+    restart() { grab = spin = null; Lists.restart(); back(); },
     open() { grab = spin = null; setPhase('idle'); sync(false); },
     close() { grab = spin = null; setPhase('idle'); },
     frame(now, dt) {
@@ -188,5 +204,4 @@ window.ArpojaWheel = () => {
       needle.style.transform = `rotate(${(kick * kickDir * 13).toFixed(2)}deg)`;
     }
   };
-  return api;
 };

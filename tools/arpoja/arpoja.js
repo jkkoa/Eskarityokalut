@@ -1,50 +1,43 @@
-/* Arpoja — joins the wheel and the groups: which one is showing, the shared control buttons and the frame loop */
+/* Arpoja — joins the wheel and the settings card: which one is showing, the control buttons and the frame loop */
 window.Arpoja = (() => {
   const $ = id => document.getElementById(id);
   const root = $('arpoja');
-  let mode = UI.store.get('arpoja:mode') === 'groups' ? 'groups' : 'wheel';
-  let frameId = 0, last = 0;
+  const wheel = window.ArpojaWheel({ onEmpty: () => setView('settings') });
+  const settings = window.ArpojaSettings();
+  let view = 'wheel', isOpen = false, frameId = 0, last = 0;
 
-  const modes = { wheel: window.ArpojaWheel(), groups: window.ArpojaGroups() };
-  const settings = window.ArpojaSettings(() => { UI.shield(); modes[mode].open(); });
-  const openSettings = id => { modes[mode].close(); settings.open(id); };
-  modes.wheel.onEmpty = () => openSettings();
-  modes.groups.onEmpty = () => openSettings('names');
-
-  function setMode(next) {
-    mode = next;
-    root.dataset.mode = next;
-    $('arpoja-mode').setAttribute('aria-label', next === 'wheel' ? 'Vaihda ryhmiin' : 'Vaihda pyörään');
-    UI.store.set('arpoja:mode', next);
+  function setView(next) {
+    if (next !== view) UI.shield();
+    if (view === 'settings') settings.close();
+    view = next;
+    root.dataset.view = next;
+    const inSettings = next === 'settings';
+    for (const id of ['restart', 'settings', 'mute', 'home']) $(`arpoja-${id}`).hidden = inSettings;
+    $('arpoja-done').hidden = !inSettings;
+    if (inSettings) { wheel.close(); settings.open(); } else wheel.open();
   }
   const showMuted = () => $('arpoja-mute').setAttribute('aria-pressed', Sound.isMuted());
 
-  $('arpoja-mode').addEventListener('click', () => {
-    UI.shield();
-    modes[mode].close();
-    setMode(mode === 'wheel' ? 'groups' : 'wheel');
-    modes[mode].open();
-  });
-  $('arpoja-settings').addEventListener('click', () => openSettings());
+  $('arpoja-settings').addEventListener('click', () => setView('settings'));
+  $('arpoja-done').addEventListener('click', () => setView('wheel'));
   $('arpoja-mute').addEventListener('click', () => { Sound.setMuted(!Sound.isMuted()); showMuted(); });
+  UI.hold.add($('arpoja-restart'), 600, wheel.restart);
 
   function frame(now) {
     const dt = UI.clamp((now - last) / 1000, 0, 0.033);
     last = now;
     UI.hold.step(now);
-    modes[mode].frame(now, dt);
+    if (view === 'wheel') wheel.frame(now, dt);
     frameId = requestAnimationFrame(frame);
   }
   /* Label sizes are measured, so they are measured again once the font has arrived */
-  let isOpen = false;
-  document.fonts?.ready.then(() => { if (isOpen) modes[mode].open(); });
+  document.fonts?.ready.then(() => { if (isOpen && view === 'wheel') wheel.open(); });
 
   return {
     open() {
       isOpen = true;
       showMuted();
-      setMode(mode);
-      modes[mode].open();
+      setView('wheel');
       last = performance.now();
       cancelAnimationFrame(frameId);
       frameId = requestAnimationFrame(frame);
@@ -53,8 +46,8 @@ window.Arpoja = (() => {
       isOpen = false;
       cancelAnimationFrame(frameId);
       UI.hold.cancel();
-      settings.close();
-      modes[mode].close();
+      if (view === 'settings') settings.close();
+      wheel.close();
     }
   };
 })();

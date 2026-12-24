@@ -10,7 +10,7 @@
 |---|---|---|---|
 | 0 | iPad test page | Settles microphone, sound, wake lock and storage before anything depends on them | New |
 | 1 | `Ajastin` + `Haaste` | Likely used most often, lowest risk, best evidence (`Haaste`) | Kept, adjusted |
-| 2 | `Arpoja` (wheel, pairs, teams) | Remembers turns and absences for you | Kept, adjusted |
+| 2 | `Arpoja` (wheel) | Remembers turns and absences for you | Being tried out |
 | 3 | `Äänimittari` | Useful, but modest evidence and the highest technical risk | Built, microphone not yet checked on the classroom iPad |
 | – | `Äänestys` | Nice to have, unsure how often it would be used | Parked |
 
@@ -22,7 +22,7 @@ Every tool in this hub must justify being digital. A feature belongs here only i
 
 1. **Dynamic real-time state** that paper or plastic cannot provide (proportional full-room countdown, live acoustic volume feedback, unbiased physics spin).
 2. **Visible to the group** on an iPad propped up at the front, without hauling bulky props.
-3. **In-the-moment speed** for multi-step logistics (balanced pairs/teams excluding absent children, switching between number/letter/custom wheels in one tap).
+3. **In-the-moment speed** for multi-step logistics (leaving absent children out, switching between groups in one tap).
 4. **Zero ads, zero clutter, zero accounts** — calm, distraction-free UI built specifically for 6–7-year-olds.
 
 ### Explicitly Out of Scope (Better Left Physical)
@@ -31,7 +31,7 @@ Every tool in this hub must justify being digital. A feature belongs here only i
 - **Attendance / mood check-in boards:** Physical magnet boards work better during drop-off and avoid unnecessary personal-data tracking.
 - **Multi-widget classroom dashboards (Classroomscreen clones):** Too much simultaneous visual clutter and extraneous cognitive load for preschool children. The one exception is a small running-timer chip (section 2).
 - **Station rotation (`Pistekierto`) and guided breathing (`Hengitys`):** Considered and declined, December 2026.
-- **Dice, sound boards, attention signals:** A big foam die and a real bell are faster. `Arpoja` already covers `1–6`.
+- **Dice, sound boards, attention signals:** A big foam die and a real bell are faster.
 - **Subitising flashes, syllable clapping, clock practice:** Already in `Eskaripelit`, with a `Taulu` mode.
 
 ---
@@ -50,14 +50,14 @@ Mirror the proven architecture and visual craft of `Eskaripelit`, adapted for **
 - **Visual system (`shared/palette.css`):**
   - Flat paper-cutout style: faint cool page (`#F1F6F7`), pure white cards (`#FFFFFF`), zero paper tint or grain.
   - Interactive tap surfaces in soft blue (`--tap: #CFDFE3`, `--edge: #6C8C96`); deep petrol teal ink (`#215A60`).
-  - Core accents: Petrol (`#215A60`), Leaf Green (`#2E8450` / `#3CA366`), Sunny Yellow (`#FFC928`), Coral (`#F15346`), Mist (`#C7D6D8`), plus `Eskaripelit`'s soft pastel loop tints for wheel wedges.
+  - Core accents: Petrol (`#215A60`), Leaf Green (`#2E8450` / `#3CA366`), Sunny Yellow (`#FFC928`), Coral (`#F15346`), Mist (`#C7D6D8`).
   - Self-hosted SIL Andika (`EskariReader`) typography.
   - Color-vision-deficiency (CVD) safe states (position + shape/icon reinforce color).
   - Zero raw hex colors or raw CSS durations outside `shared/palette.css`.
   - Character-free frameless Hub: clean square white tiles directly on the pale page, each with one crisp two-color graphic and the tool name underneath. Zero mascots, zero emojis.
 - **Only essential text:** No titles, instructions, praise or status lines inside a tool. Use a number, an icon or a shape first, and a word only when nothing else is clear (such as `Valmis!`). Icon buttons still carry a hidden label for VoiceOver.
 - **Control buttons, the same in every tool:** Small white square buttons with petrol outline icons (28 px, line weight 1.7 in a 24-unit drawing, so a clean 2 px line), no other colours, in one row in the top right corner, and nowhere else. The outermost one is always the way out (`✕` while something is running, home otherwise), with sound to its left. A tool's own extra buttons, such as the noise meter's calibration, go further left in the same row.
-- **Restricted palette:** Inside a tool use only white, mist, petrol, yellow, coral and green. Pastels are for wheel wedges only.
+- **Restricted palette:** Inside a tool use only white, mist, petrol, yellow, coral and green.
 - **Classroom touch & hardware hygiene:**
   - Ghost-click shield, resting-palm tolerance, iOS gesture prevention (`touch-action: none`).
   - Layouts for iPad portrait and landscape. The timer, light and wheel fill the screen so they read from across the room.
@@ -68,10 +68,10 @@ Mirror the proven architecture and visual craft of `Eskaripelit`, adapted for **
   - Set `navigator.audioSession.type = 'playback'` where supported. Otherwise an iPad in silent mode mutes the timer chime.
 - **Privacy (`tietosuoja`) & Storage:**
   - 100% local execution. Zero analytics, zero backend, zero cloud sync, zero audio recording.
-  - `localStorage` stores only device-local teacher preferences, per-device microphone thresholds, and (in `Arpoja`) optional **first names only** on dedicated classroom iPads, with a `Tyhjennä lista` button that asks once before clearing.
+  - `localStorage` stores only device-local teacher preferences, per-device microphone thresholds, and (in `Arpoja`) optional **first names only** on dedicated classroom iPads, where deleting a group needs a hold.
   - Install to the Home Screen on iPads. Safari can delete a site's stored data after 7 days of browsing without a visit to it, for example around a holiday; Home Screen apps are exempt. Also call `navigator.storage.persist()`.
-  - Each device has its own list. `Kopioi lista` copies it as text so it can be pasted on another iPad.
-  - Daily absent toggles (`Poissa tänään`) are stored in `localStorage` **with today's date** and ignored on any other date. `sessionStorage` would fail both ways: it can survive overnight in an app left open, and vanish mid-day if the iPad closes the app.
+  - Each device has its own groups. A group is edited as plain text, so it can be copied and pasted on another iPad.
+  - Names taken off the wheel for the day are stored in `localStorage` **with today's date** and ignored on any other date. `sessionStorage` would fail both ways: it can survive overnight in an app left open, and vanish mid-day if the iPad closes the app.
 
 ---
 
@@ -141,9 +141,10 @@ Matches the group's existing traffic-light voice vocabulary so colors never chan
 - **One big traffic light and nothing else:** No start button, pictures, goal marker, numbers or sounds. It listens whenever the tool is open, and stops when it is left or the app goes to the background. The lamps fade slowly from one to the next.
 - **Completely calm:** No surprise and no reaction to reward noise.
 - **Honest signal:** Asks for the microphone with `autoGainControl`, `noiseSuppression` and `echoCancellation` off, and leaves out rumble below 150 Hz. If the iPad still evens out the volume, the light cannot be trusted; `testi.html` shows this.
-- **Average:** The mean of the decibel values over the last 2 seconds, adjustable from 1 to 10 in the settings. A dropped pencil or a cough hardly moves it. Going back down needs a clear drop of 3 dB.
-- **Short screams are ignored:** When the noise suddenly goes over the red limit, those samples wait to one side. If it is quieter again before the averaging time plus 1 second is up, they are thrown away and the light does not react. If it goes on, they count. So red comes about 3 seconds after the whole class gets loud (at the 2 second setting), and a scream longer than that still counts.
-- **Settings, behind the top right button:** The traffic light becomes a scale in the same three colours, with a small arrow for the level of the last second. Drag the lines between the colours to choose where they change. Below it is the averaging time. All of it is saved on the device.
+- **Average:** The mean of the decibel values over the last 2 seconds, adjustable from 1 to 10 in the settings. A dropped pencil or a cough hardly moves it. Going back down needs a clear drop of 3 dB, or a smaller one that lasts 3 seconds.
+- **Short screams are ignored:** Sound over the red limit counts only when the room as a whole is loud: when it has gone on for the averaging time plus 1 second without a pause of 0.4 s, or has filled more than 60 % of the last seconds (twice that time). Quieter sound always counts, so the level never stands still. Red comes about 3 seconds after the whole class gets loud (at the 2 second setting), and after about 5 when the loud talk has pauses in it. A longer scream still counts.
+- **The microphone heals itself:** If it stops, goes silent or is interrupted, it is opened again within a few seconds.
+- **Settings, behind the top right button:** The traffic light becomes a scale in the same three colours, with a small arrow for the level of the last second. Drag the lines between the colours to choose where they change. All lines move only along the straight sides, never into the rounded corners. Below it is a white card as wide as the traffic light, with two sliders on top of each other. The scale and the card together take up exactly the place of the traffic light. The sliders are microphone sensitivity (24 dB up or down, for an iPad that hears the room too quietly or too loudly) and the averaging time. Sensitivity moves every level equally, so it cannot separate levels that sound alike to the iPad. All of it is saved on the device.
 - **No decibel number:** The microphone is not calibrated, and a changing number invites children to play with it.
 - **Without a microphone** the light stays dark, and a crossed out microphone button below it tries again.
 - 100% local `AnalyserNode` amplitude processing: zero recording, zero audio buffering beyond the current frame.
@@ -151,37 +152,27 @@ Matches the group's existing traffic-light voice vocabulary so colors never chan
 ---
 
 ### Tool 3: `Arpoja` (build order 2)
-**Wheel, pairs and teams**
+**A wheel that picks a name**
 
 #### Digital Justification
-Wooden name sticks (`nimitikut`) are hard to beat for basic single-turn draws, but a clean wheel + group generator earns its place when it also handles **balanced pairs and teams**, **instant daily absent filtering**, and **reusable number, letter, and custom wheels**.
+Wooden name sticks (`nimitikut`) are hard to beat for a single draw. The wheel earns its place because it remembers from day to day who has already been picked, leaves absent children out, and switches between groups in one tap.
 
-#### Built-in & Saved Lists (1-Tap Switcher)
-1. **`Nimet` (Class First Names):**
-   - Stored locally on the device (`localStorage`, first names only).
-   - Quick teacher edit drawer (paste one name per line, add/remove, `Tyhjennä lista`).
-   - 1-tap **`Poissa tänään`** gray-out toggles (dated, see section 2), so absent children are excluded from the wheel, pairs and teams today and are back tomorrow.
-2. **`Numerot`:**
-   - Instant presets (`1–6`, `1–10`, `1–20`) plus custom `min–max` range (useful for stations, ThinkMath warmups, movement counts).
-3. **`Kirjaimet`:**
-   - Instant Finnish presets: `A–Ö`, `Vokaalit` (`A E I O U Y Ä Ö`), `Konsonantit`, or selectable custom letter subsets (aligned with KÄTS letter progression).
-4. **`Omat listat`:**
-   - Create and save local custom wheels (e.g., songs, discussion prompts).
-   - Ship one ready list, `Liikkeet` (jump, balance, crawl…), so a movement break is one tap.
+#### The Wheel
+- **Start:** Flick the wheel or tap it. There is no start button; the middle is a small petrol hub, like on the `Ajastin` dial. Turning it slowly by hand draws nobody.
+- **Look:** Wedges in the app's own colours: coral, yellow, green, mist and petrol. Neighbours never share a colour. The needle is at three o'clock, so the name there reads straight.
+- **Fair:** The winner is drawn first with `crypto.getRandomValues`, and the wheel then turns to it in about 3.4 s, with a soft wooden click per wedge.
+- **The winner:** The wedge's paper grows over the wheel. Its letters hop once and one of them turns a somersault. No confetti. Tap to close it.
+- **A drawn name leaves the wheel,** and its wedge closes up. This is remembered across days. After the last name everyone comes back. It can be turned off in the settings.
+- **Restart button, top right:** Hold it to put the drawn names back.
 
-#### Modes
-- **`Pyörä` (Wheel of Fortune — all list types):**
-  - Tap **`Pyöräytä`** or flick the wheel directly.
-  - Crisp ~2.5–3.5 s deceleration (exciting without dragging out circle time).
-  - Soft wooden/marimba tick on each wedge boundary.
-  - Unbiased uniform random selection (using `crypto.getRandomValues` when available) determining the landing wedge before physics animation.
-  - Readable radial SIL Andika labels on soft `Eskaripelit` pastel wedges, scaling cleanly up to ~22 items on an iPad.
-  - **`Kaikki vuorollaan`** is **on by default for names** and **remembered across days** until everyone has had a turn or the teacher taps `Nollaa kierros`. Absent children keep their turn. This is where the digital version beats name sticks: nobody has to remember who was the helper last Thursday.
-- **`Parit` (Pairs — `Nimet` list):**
-  - Instant random pairs from present children (cleanly forms one trio on odd counts).
-  - **Discreet tap-to-swap:** Tapping two names quietly swaps them so the teacher can adjust any pairing on the spot without ever storing sensitive pairing/behavior rules.
-- **`Ryhmät` (Teams — `Nimet` list):**
-  - Choose `2 / 3 / 4 / 5` balanced teams (or target group size), using only present children, with the same discreet tap-to-swap adjustment and 1-tap reshuffle.
+#### Settings, behind the top right button
+One small white card, as in `Äänimittari`, with no word labels:
+- **Own groups:** Any number of named groups, such as the whole class or a small group. One tap chooses which one is on the wheel, `+` makes a new one.
+- **Tap a name** to take it off the wheel for today, for example when the child is away, or to put it back. It returns by itself the next day, and a restart does not bring it back earlier.
+- **Switch:** Whether a drawn name leaves the wheel.
+- **Pencil:** The group as plain text, one name per line, so a list can be pasted in or copied out. The bin needs a hold.
+
+**Tried and dropped, December 2026:** number and letter wheels, pairs and teams.
 
 ---
 
@@ -220,7 +211,7 @@ Eskarityokalut/
 ├── tools/
 │   ├── ajastin/            # Time Timer + Haaste mode
 │   ├── aanimittari/        # Traffic-light acoustic voice meter
-│   └── arpoja/             # Wheel of Fortune + Pairs/Teams + built-in lists
+│   └── arpoja/             # The wheel and the teacher's own groups
 ├── img/animals/            # The 24 hidden animals, from Eskaripelit
 └── scripts/
     ├── sw-hash.mjs         # Content-hash generator for sw.js
@@ -236,7 +227,7 @@ Build one tool, use it with the class for about a week, then start the next. Eac
 
 0. **iPad test page.** One plain page that reports: iPadOS version, wake lock, whether sound plays in silent mode, microphone level with the settings actually applied, and whether saved data survives a restart. **Gate:** if quiet, talking and loud do not separate clearly, `Äänimittari` is not built.
 1. **Thin shell + `Ajastin`.** Palette, fonts, sound, offline support, hub, and both timer modes. Fix the `Eskaripelit` cache deletion before publishing. *Done when:* the timer is right after the iPad sleeps, and works in airplane mode.
-2. **`Arpoja`.** Class list, dated absences, remembered turns, then pairs and teams, then the wheel animation. *Done when:* 10,000 simulated draws are even, nobody is drawn twice in a round, and absences clear the next day.
+2. **`Arpoja`.** Own groups, remembered turns, dated absences and the wheel. *Done when:* simulated draws are even, nobody is drawn twice in a round, and absences clear the next day.
 3. **`Äänimittari`.** Only if phase 0 passed. *Done when:* a dropped pencil does not change the light, a short scream does not either, and sustained loud talk does within about 3 seconds.
 
 ---
