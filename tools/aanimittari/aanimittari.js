@@ -19,7 +19,8 @@ window.Aanimittari = (() => {
   $('lamps').innerHTML = LAMP_Y.map((y, i) => `<circle cx="190" cy="${y}" r="146" fill="var(--ink-deep)"/>
     <circle class="lamp" cx="190" cy="${y}" r="146" fill="var(--cutout-${COLOURS[i]})"/>`).join('');
   const lamps = [...root.querySelectorAll('.lamp')], zones = [...root.querySelectorAll('.zones i')], edges = [$('edge-low'), $('edge-high')];
-  const zoneBox = root.querySelector('.zones');
+  const zoneBox = root.querySelector('.zones'), levelLine = root.querySelector('.line-level');
+  const lines = [root.querySelector('.line-low'), root.querySelector('.line-high')];
 
   const shareOf = db => (UI.clamp(db, LOWEST, HIGHEST) - LOWEST) / (HIGHEST - LOWEST);
   /* The coloured part of the scale is inside its frame */
@@ -29,9 +30,19 @@ window.Aanimittari = (() => {
     zones.forEach((zone, i) => { zone.style.height = `${(stops[i + 1] - stops[i]) * 100}%`; });
     edges.forEach((edge, i) => {
       edge.style.top = topOf(limits[i]);
+      lines[i].style.top = `${(1 - shareOf(limits[i])) * 100}%`;
       edge.setAttribute('aria-valuenow', Math.round(limits[i]));
     });
     Meter.setCeiling(limits[1]);
+  }
+  /* The line stays a little inside the coloured area even at the very ends, and the arrow follows the rounded corners */
+  function paintLevel(db) {
+    const frame = zoneBox.clientTop, height = zoneBox.clientHeight, corner = zoneBox.offsetWidth * 110 / 380;
+    const y = UI.clamp((1 - shareOf(db)) * height, 8, height - 8);
+    const intoCorner = Math.max(0, corner - (frame + Math.min(y, height - y)));
+    levelLine.style.top = `${y}px`;
+    $('needle').style.top = `${frame + y}px`;
+    $('needle').style.left = `${corner - Math.sqrt(corner ** 2 - intoCorner ** 2)}px`;
   }
   function showLamp(next, now) {
     if (next === lamp) return;
@@ -79,7 +90,7 @@ window.Aanimittari = (() => {
     Meter.stop();
     keepAwake(false);
     showLamp(-1, 0);
-    $('needle').hidden = true;
+    $('needle').hidden = levelLine.hidden = true;
     seen = null;
   }
   async function listen() {
@@ -95,8 +106,8 @@ window.Aanimittari = (() => {
     if (db !== null) follow(db, now);
     if (view === 'tune' && live !== null) {
       seen = seen === null ? live : seen + (live - seen) * 0.12;
-      $('needle').hidden = false;
-      $('needle').style.top = topOf(seen);
+      $('needle').hidden = levelLine.hidden = false;
+      paintLevel(seen);
     }
     frameId = requestAnimationFrame(frame);
   }

@@ -16,16 +16,16 @@
 #aanimittari[data-view="tune"] { --light-h: min(calc(var(--vh) * 90), 200vw); }
 #meter-settings { --u: calc(var(--light-h) / 1040); --radius-lamp-post: calc(var(--u) * 110); display: grid; grid-template-rows: 1fr auto; gap: 20px; width: calc(var(--u) * 380); height: var(--light-h); }
 #scale { position: relative; touch-action: none; }
-.zones { position: absolute; inset: 0; display: flex; flex-direction: column-reverse; overflow: hidden; border: calc(var(--u) * 22) solid var(--ink); border-radius: var(--radius-lamp-post); background: var(--ink); }
+.zones { position: absolute; isolation: isolate; inset: 0; display: flex; flex-direction: column-reverse; overflow: hidden; border: calc(var(--u) * 22) solid var(--ink); border-radius: var(--radius-lamp-post); background: var(--ink); }
 .zones i:nth-child(1) { background: var(--cutout-green); }
 .zones i:nth-child(2) { background: var(--cutout-yellow); }
 .zones i:nth-child(3) { background: var(--cutout-coral); }
-/* The line looks thin, but the area that takes the finger is much bigger */
-.edge { position: absolute; left: -30px; right: -30px; display: grid; align-items: center; height: 48px; margin-top: -24px; padding: 0 calc(30px + var(--u) * 22); cursor: ns-resize; touch-action: none; outline: none; }
-.edge::before { content: ''; height: 4px; background: var(--surface); }
-.edge:focus-visible::before { height: 8px; }
+/* The lines are inside the coloured area, so its rounded corners cut them. The part that takes the finger is separate and much bigger. */
+.zones b { position: absolute; left: 0; right: 0; height: 4px; transform: translateY(-50%); background: var(--surface); }
+.zones .line-level { height: 2px; background: var(--ink); }
+#scale:has(#edge-low:focus-visible) .line-low, #scale:has(#edge-high:focus-visible) .line-high { height: 8px; }
+.edge { position: absolute; left: -30px; right: -30px; height: 48px; margin-top: -24px; cursor: ns-resize; touch-action: none; outline: none; }
 #needle { position: absolute; left: 0; right: 0; height: 0; pointer-events: none; }
-#needle::before { content: ''; position: absolute; top: -1px; left: calc(var(--u) * 22); right: calc(var(--u) * 22); height: 2px; background: var(--ink); }
 #needle svg { position: absolute; top: -8px; right: calc(100% + 6px); width: 12px; height: 16px; fill: var(--ink); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
 
 #meter-card { display: grid; padding: 18px; border: var(--stroke-w) solid var(--edge); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-sheet); }
