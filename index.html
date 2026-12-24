@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="./shared/palette.css">
   <link rel="stylesheet" href="./shared/style.css">
   <link rel="stylesheet" href="./tools/ajastin/ajastin.css">
+  <link rel="stylesheet" href="./tools/arpoja/arpoja.css">
 </head>
 <body>
   <main id="hub" class="screen" aria-label="Työkalut"></main>
@@ -73,6 +74,52 @@
     </nav>
   </section>
 
+  <section id="arpoja" class="screen" aria-label="Arpoja" data-mode="wheel">
+    <div class="wheel-view">
+      <div id="wheel-box" data-phase="idle">
+        <svg id="wheel" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg>
+        <svg id="needle" viewBox="0 0 130 120" aria-hidden="true"><path d="M8 60L104 18Q124 12 124 32V88Q124 108 104 102Z" fill="var(--cutout-coral)" stroke="var(--surface)" stroke-width="8" stroke-linejoin="round" paint-order="stroke"/></svg>
+        <button id="spin" aria-label="Pyöräytä"><svg class="icon" viewBox="0 0 24 24"><path class="solid" d="M8 5l11 7-11 7z"/></svg></button>
+      </div>
+      <button id="winner" hidden><span id="winner-paper" aria-hidden="true"></span></button>
+    </div>
+
+    <div class="groups-view">
+      <div id="groups" role="slider" tabindex="0" aria-label="Ryhmien määrä" aria-valuemin="1"></div>
+      <div class="groups-bar">
+        <button id="deal" class="big-button" aria-label="Jaa ryhmät"><svg class="icon" viewBox="0 0 24 24"><path class="solid" d="M8 5l11 7-11 7z"/></svg></button>
+        <button id="deal-again" class="big-button" aria-label="Uudestaan, pidä pohjassa" hidden><svg class="icon" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 3.5v4h-4"/></svg><span class="fill" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 3.5v4h-4"/></svg></span></button>
+      </div>
+    </div>
+
+    <nav class="controls" aria-label="Ohjaimet">
+      <button id="arpoja-mode"><svg class="icon" viewBox="0 0 24 24"><g class="to-groups"><circle cx="8" cy="8.5" r="3.4"/><path d="M2 19.5c.4-3.7 2.8-5.2 6-5.2s5.6 1.5 6 5.2"/><circle cx="17" cy="8.5" r="2.9"/><path d="M17.5 14.3c2.6.1 4.2 1.7 4.5 4.7"/></g><g class="to-wheel"><circle cx="12" cy="12" r="9.5"/><path d="M12 2.5v19M3.8 7.25l16.4 9.5M20.2 7.25l-16.4 9.5"/></g></svg></button>
+      <button id="arpoja-settings" aria-label="Listat"><svg class="icon" viewBox="0 0 24 24"><path d="M3.5 7.5h9M18.5 7.5h2M3.5 16.5h2M11.5 16.5h9"/><circle cx="15.5" cy="7.5" r="2.8"/><circle cx="8.5" cy="16.5" r="2.8"/></svg></button>
+      <button id="arpoja-mute" aria-label="Ääni pois" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+      <button data-home aria-label="Alkuun"><svg class="icon" viewBox="0 0 24 24"><path d="M3.5 11.5L12 4l8.5 7.5M6 9.8V20h12V9.8"/></svg></button>
+    </nav>
+
+    <div id="lists" hidden>
+      <div id="list-tabs"></div>
+      <div id="list-body"></div>
+      <div id="list-editor">
+        <input id="list-title" aria-label="Listan nimi" maxlength="24" autocomplete="off">
+        <textarea id="list-text" aria-label="Yksi riviä kohti" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+        <div class="list-bar">
+          <button id="list-copy" class="chip">Kopioi</button>
+          <button id="list-clear" class="chip" aria-label="Tyhjennä, pidä pohjassa"><span class="fill"></span><span>Tyhjennä</span></button>
+          <button id="list-save" class="chip" aria-label="Valmis"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></button>
+        </div>
+      </div>
+      <div id="list-view-bar" class="list-bar">
+        <button id="list-edit" class="chip" aria-label="Muokkaa listaa"><svg class="icon" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19zM14 6.5l3.5 3.5"/></svg></button>
+        <button id="in-turn" class="chip"><span class="switch"></span><span>Kaikki vuorollaan</span></button>
+        <button id="new-round" class="chip" aria-label="Uusi kierros, pidä pohjassa"><span class="fill"></span><svg class="icon" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 3.5v4h-4"/></svg><span>Uusi kierros</span></button>
+      </div>
+      <nav class="controls"><button id="lists-close" aria-label="Sulje"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></nav>
+    </div>
+  </section>
+
   <script src="./shared/ui.js"></script>
   <script src="./shared/audio.js"></script>
   <script src="./shared/timer.js"></script>
@@ -80,6 +127,11 @@
   <script src="./tools/ajastin/dial.js"></script>
   <script src="./tools/ajastin/balloon.js"></script>
   <script src="./tools/ajastin/ajastin.js"></script>
+  <script src="./tools/arpoja/lists.js"></script>
+  <script src="./tools/arpoja/wheel.js"></script>
+  <script src="./tools/arpoja/groups.js"></script>
+  <script src="./tools/arpoja/settings.js"></script>
+  <script src="./tools/arpoja/arpoja.js"></script>
   <script src="./shared/app.js"></script>
 </body>
 </html>

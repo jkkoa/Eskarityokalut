@@ -56,6 +56,11 @@ window.Sound = (() => {
     tone(freq, freq, delay, 0.6, volume);
     tone(freq * 4, freq * 4, delay, 0.12, volume * 0.25);
   }
+  function knock(delay, volume) {
+    if (!ctx || muted) return;
+    resume();
+    tone(1150, 620, delay, 0.045, volume);
+  }
   function pop(volume) {
     if (!ctx || muted) return;
     resume();
@@ -80,6 +85,10 @@ window.Sound = (() => {
     timeUp: () => [523, 659, 784].forEach((f, i) => note(f, i * 0.28)),
     success: () => [523, 659, 784, 1047].forEach((f, i) => note(f, 0.16 + i * 0.1)),
     limp: () => { note(330, 0, 0.1); note(262, 0.22, 0.1); },
+    /* Arpoja: a wooden click per wedge, two notes for the winner, one click per dealt name */
+    wood: () => knock(0, 0.09),
+    chosen: () => { note(659, 0, 0.12); note(988, 0.13, 0.12); },
+    deal: (count, gap) => { for (let i = 0; i < count; i++) knock(i * gap, 0.05); },
     setMuted,
     isMuted: () => muted
   };

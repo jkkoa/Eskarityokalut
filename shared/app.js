@@ -1,6 +1,9 @@
 /* Eskarityökalut — the shell: hub tiles, moving between the hub and the tools, and picking up a running timer */
 (() => {
-  const TOOLS = [{ id: 'ajastin', name: 'Ajastin', tool: window.Ajastin }];
+  const TOOLS = [
+    { id: 'ajastin', name: 'Ajastin', tool: window.Ajastin },
+    { id: 'arpoja', name: 'Arpoja', tool: window.Arpoja }
+  ];
   const hub = document.getElementById('hub');
   let open = null;
 
