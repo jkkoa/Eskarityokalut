@@ -3,7 +3,6 @@
 .is-ready :is(.wheel-view, .groups-view) { transition: opacity var(--dur-fast), visibility var(--dur-fast); }
 [data-mode="groups"] .wheel-view, [data-mode="wheel"] .groups-view { opacity: 0; visibility: hidden; pointer-events: none; }
 [data-mode="groups"] .to-groups, [data-mode="wheel"] .to-wheel { display: none; }
-#arpoja-mode .icon { width: 30px; height: 30px; stroke-width: 2.2; }
 #arpoja-mute .cross, #arpoja-mute[aria-pressed="true"] .waves { display: none; }
 #arpoja-mute[aria-pressed="true"] .cross { display: inline; }
 
