@@ -1,6 +1,6 @@
 # Eskarityökalut — Product & Technical Plan
 
-> **Status:** Phases 0 and 1 are built: the iPad test page (`testi.html`), the hub, offline support and `Ajastin`. `Äänimittari` (phase 3) is also built. Not yet tried on a real iPad.  
+> **Status:** All phases are built: the iPad test page (`testi.html`), the hub, offline support, `Ajastin`, `Arpoja` and `Äänimittari`. Not yet tried on a real iPad.  
 > **Target devices:** Classroom iPads (landscape & portrait). Not planned for the Clevertouch.  
 > **Reference sibling project:** [`jkkoa/Eskaripelit`](https://github.com/jkkoa/Eskaripelit)
 
@@ -10,7 +10,7 @@
 |---|---|---|---|
 | 0 | iPad test page | Settles microphone, sound, wake lock and storage before anything depends on them | New |
 | 1 | `Ajastin` + `Haaste` | Likely used most often, lowest risk, best evidence (`Haaste`) | Kept, adjusted |
-| 2 | `Arpoja` (wheel) | Remembers turns and absences for you | Being tried out |
+| 2 | `Arpoja` (wheel) | Remembers turns and absences for you | Built |
 | 3 | `Äänimittari` | Useful, but modest evidence and the highest technical risk | Built, microphone not yet checked on the classroom iPad |
 | – | `Äänestys` | Nice to have, unsure how often it would be used | Parked |
 
@@ -235,6 +235,6 @@ Build one tool, use it with the class for about a week, then start the next. Eac
 ## 6. Open Decisions
 
 1. **iPadOS version?** Below 18.4 the screen may sleep during a timer in the Home Screen app. The test page answers this.
-2. **Leaving a running timer.** The corner button is `✕` while a timer runs, so there is no way to another tool until it is stopped. Decide this, together with the timer chip from section 2, when `Arpoja` gives somewhere to go.
+2. **Leaving a running timer.** The corner button is `✕` while a timer runs, so there is no way to another tool until it is stopped. Direction chosen: the timer keeps running and other tools show the small chip from section 2, which takes you back and cannot change the time. Not built yet.
 
 **Settled:** the balloon design for `Haaste`; iPad only; the name stays `Eskarityökalut`.
