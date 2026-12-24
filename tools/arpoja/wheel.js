@@ -11,7 +11,7 @@ window.ArpojaWheel = ({ onEmpty }) => {
   const TICK_GAP_MS = 38, TAP_PX = 8;
 
   let wedges = [];          // { item, paper, w, to }: w glides towards `to`, so a used wedge closes up
-  let group = null, rot = 0, under = null, kick = 0, kickDir = 1, tickAt = 0;
+  let group = null, rot = 0, under = null, kick = 0, kickDir = 1, bend = 0, tickAt = 0;
   let phase = 'idle';       // idle → spin → land → shown → idle
   let spin = null, grab = null, landAt = 0;
 
@@ -195,7 +195,10 @@ window.ArpojaWheel = ({ onEmpty }) => {
         if (p === 1) { Lists.take(spin.item); landAt = now; setPhase('land'); }
       } else if (phase === 'land' && now - landAt > PAUSE_MS) show(spin.item);
       kick = kick < 0.01 ? 0 : kick * Math.exp(-dt * 14);
-      needle.style.transform = `rotate(${(kick * kickDir * 13).toFixed(2)}deg)`;
+      /* The passing edge drags the tip along with it. The needle hangs from its right end, so the tip goes down when it
+         turns anticlockwise, which is the way the wheel's right side moves when the wheel turns clockwise. */
+      bend += (kick * kickDir - bend) * (1 - Math.exp(-dt * 45));
+      needle.style.transform = `rotate(${(-bend * 13).toFixed(2)}deg)`;
     }
   };
 };
