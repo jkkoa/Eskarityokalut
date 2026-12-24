@@ -1,6 +1,6 @@
 # Eskarityökalut — Product & Technical Plan
 
-> **Status:** Phases 0 and 1 are built: the iPad test page (`testi.html`), the hub, offline support and `Ajastin`. Not yet tried on a real iPad.  
+> **Status:** Phases 0 and 1 are built: the iPad test page (`testi.html`), the hub, offline support and `Ajastin`. `Äänimittari` (phase 3) is also built. Not yet tried on a real iPad.  
 > **Target devices:** Classroom iPads (landscape & portrait). Not planned for the Clevertouch.  
 > **Reference sibling project:** [`jkkoa/Eskaripelit`](https://github.com/jkkoa/Eskaripelit)
 
@@ -11,7 +11,7 @@
 | 0 | iPad test page | Settles microphone, sound, wake lock and storage before anything depends on them | New |
 | 1 | `Ajastin` + `Haaste` | Likely used most often, lowest risk, best evidence (`Haaste`) | Kept, adjusted |
 | 2 | `Arpoja` (wheel, pairs, teams) | Remembers turns and absences for you | Kept, adjusted |
-| 3 | `Äänimittari` | Useful, but modest evidence and the highest technical risk | Kept, moved last |
+| 3 | `Äänimittari` | Useful, but modest evidence and the highest technical risk | Built, microphone not yet checked on the classroom iPad |
 | – | `Äänestys` | Nice to have, unsure how often it would be used | Parked |
 
 ---
@@ -138,19 +138,15 @@ Matches the group's existing traffic-light voice vocabulary so colors never chan
 - **Punainen (`#F15346`):** Too loud / outdoor voice (`Liian kova / Ulkoääni`)
 
 #### Key Features & Guardrails
-- **Target Ceiling Toggle (`Tavoite`):** Teacher selects **`Vihreä`** (quiet tasks, story) or **`Keltainen`** (normal talk, play, meals). A clear visual indicator highlights the active target lens while the live traffic light shows the room's actual voice level.
-- **Anti-scream-bait signal processing:**
-  - Request microphone with `autoGainControl: false`, `noiseSuppression: false`, and `echoCancellation: false` so browser DSP does not compress loud rooms or boost silence.
-  - ~1.5–2.0 s rolling RMS average with hysteresis (requires sustained loudness before stepping up, preventing false spikes from a dropped pencil or cough and removing the "yell to make balls bounce" temptation).
-- **Check what the device really does:** Browsers may ignore those three settings. Read them back with `getSettings()`. If the iPad still evens out the volume, the light cannot be trusted.
-- **Ignore our own sounds:** Pause measurement while a chime plays.
-- **Honest per-device calibration:**
-  - Skip misleading uncalibrated "dB" readouts.
-  - Provide a tucked calibration drawer with a live smoothed level bar and two draggable threshold markers (**Green -> Yellow** and **Yellow -> Red**), saved per device in `localStorage`.
-- **CVD-safe & non-punitive presentation:**
-  - Classic vertical 3-light traffic light housing so position + subtle icon + color reinforce one another.
-  - Silent by default; optional gentle throttled marimba note (at most once every 15–20 s) if sustained above target.
-  - 100% local `AnalyserNode` amplitude processing — zero recording, zero audio buffering beyond the current frame.
+- **One big traffic light and nothing else:** No start button, pictures, goal marker, numbers or sounds. It listens whenever the tool is open, and stops when it is left or the app goes to the background. The lamps fade slowly from one to the next.
+- **Completely calm:** No surprise and no reaction to reward noise.
+- **Honest signal:** Asks for the microphone with `autoGainControl`, `noiseSuppression` and `echoCancellation` off, and leaves out rumble below 150 Hz. If the iPad still evens out the volume, the light cannot be trusted; `testi.html` shows this.
+- **Average:** The mean of the decibel values over the last 2 seconds, adjustable from 1 to 10 in the settings. A dropped pencil or a cough hardly moves it. Going back down needs a clear drop of 3 dB.
+- **Short screams are ignored:** When the noise suddenly goes over the red limit, those samples wait to one side. If it is quieter again before the averaging time plus 1 second is up, they are thrown away and the light does not react. If it goes on, they count. So red comes about 3 seconds after the whole class gets loud (at the 2 second setting), and a scream longer than that still counts.
+- **Settings, behind the top right button:** The traffic light becomes a scale in the same three colours, with a small arrow for the level of the last second. Drag the lines between the colours to choose where they change. Below it is the averaging time. All of it is saved on the device.
+- **No decibel number:** The microphone is not calibrated, and a changing number invites children to play with it.
+- **Without a microphone** the light stays dark, and a crossed out microphone button below it tries again.
+- 100% local `AnalyserNode` amplitude processing: zero recording, zero audio buffering beyond the current frame.
 
 ---
 
@@ -241,7 +237,7 @@ Build one tool, use it with the class for about a week, then start the next. Eac
 0. **iPad test page.** One plain page that reports: iPadOS version, wake lock, whether sound plays in silent mode, microphone level with the settings actually applied, and whether saved data survives a restart. **Gate:** if quiet, talking and loud do not separate clearly, `Äänimittari` is not built.
 1. **Thin shell + `Ajastin`.** Palette, fonts, sound, offline support, hub, and both timer modes. Fix the `Eskaripelit` cache deletion before publishing. *Done when:* the timer is right after the iPad sleeps, and works in airplane mode.
 2. **`Arpoja`.** Class list, dated absences, remembered turns, then pairs and teams, then the wheel animation. *Done when:* 10,000 simulated draws are even, nobody is drawn twice in a round, and absences clear the next day.
-3. **`Äänimittari`.** Only if phase 0 passed. *Done when:* a dropped pencil does not change the light, and sustained loud talk does within about 2 seconds.
+3. **`Äänimittari`.** Only if phase 0 passed. *Done when:* a dropped pencil does not change the light, a short scream does not either, and sustained loud talk does within about 3 seconds.
 
 ---
 

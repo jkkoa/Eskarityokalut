@@ -9,15 +9,12 @@ window.Aanimittari = (() => {
   const EDGE_GAP = 6;                          // no colour can be squeezed out
   const STEP_BACK = 3, STAY_MS = 1500;         // going back down needs a clear drop, and no lamp just flashes by
   const SCALE_TOP = 22, SCALE_H = 996;
-  const TO_DB = 100;                           // rough guess at how the iPad's own scale matches real decibels
-  const NUMBER_MS = 1000;
 
   let view = 'light', isOpen = false, frameId = 0, wake = null;
   let limits = [UI.store.number('meter:low', -48, LOWEST, HIGHEST), UI.store.number('meter:high', -32, LOWEST, HIGHEST)];
   if (limits[1] - limits[0] < EDGE_GAP) limits = [-48, -32];
   let seconds = UI.store.number('meter:seconds', 2, 1, 10);
-  let showsNumber = UI.store.get('meter:number', false) === true;
-  let lamp = -1, lampAt = 0, seen = null, numberAt = 0;
+  let lamp = -1, lampAt = 0, seen = null;
 
   $('lamps').innerHTML = LAMP_Y.map((y, i) => `<circle cx="190" cy="${y}" r="146" fill="var(--ink-deep)"/>
     <circle class="lamp" cx="190" cy="${y}" r="146" fill="var(--cutout-${COLOURS[i]})"/>`).join('');
@@ -82,7 +79,6 @@ window.Aanimittari = (() => {
     Meter.stop();
     keepAwake(false);
     showLamp(-1, 0);
-    $('meter-number').textContent = '';
     $('needle').setAttribute('visibility', 'hidden');
     seen = null;
   }
@@ -96,13 +92,7 @@ window.Aanimittari = (() => {
 
   function frame(now) {
     const db = Meter.level(), live = Meter.liveLevel();
-    if (db !== null) {
-      follow(db, now);
-      if (showsNumber && now - numberAt > NUMBER_MS) {
-        numberAt = now;
-        $('meter-number').textContent = `~${Math.round(db + TO_DB)} dB`;
-      }
-    }
+    if (db !== null) follow(db, now);
     if (view === 'tune' && live !== null) {
       seen = seen === null ? live : seen + (live - seen) * 0.12;
       $('needle').setAttribute('visibility', 'visible');
@@ -142,22 +132,15 @@ window.Aanimittari = (() => {
     });
   });
 
-  function paintOptions() {
+  function paintSeconds() {
     $('meter-seconds').value = seconds;
     $('meter-seconds-text').textContent = `${seconds} s`;
     Meter.setSeconds(seconds);
-    $('meter-db').setAttribute('aria-checked', showsNumber);
-    root.classList.toggle('has-number', showsNumber);
   }
   $('meter-seconds').addEventListener('input', e => {
     seconds = Number(e.target.value);
     UI.store.set('meter:seconds', seconds);
-    paintOptions();
-  });
-  $('meter-db').addEventListener('click', () => {
-    showsNumber = !showsNumber;
-    UI.store.set('meter:number', showsNumber);
-    paintOptions();
+    paintSeconds();
   });
   $('meter-tune').addEventListener('click', () => { UI.shield(); setView('tune'); });
   $('meter-done').addEventListener('click', () => { UI.shield(); setView('light'); });
@@ -170,7 +153,7 @@ window.Aanimittari = (() => {
   });
 
   paintScale();
-  paintOptions();
+  paintSeconds();
 
   return {
     open() {

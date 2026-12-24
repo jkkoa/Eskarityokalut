@@ -1,10 +1,10 @@
-/* Eskarityökalut — Atomic Offline PWA Service Worker (eskarityokalut-cache-66ffc3682c)
+/* Eskarityökalut — Atomic Offline PWA Service Worker (eskarityokalut-cache-fb28e60d1b)
  * Cache-first for every file, from one atomic cache per version. Adapted from Eskaripelit.
  * Updates copy unchanged files from the previous cache and download only the rest.
  * Eskaripelit lives on the same web address, so only caches with this app's own prefix are ever deleted.
  * After changing any file, run: node scripts/sync-sw-cache.mjs
  */
-const CACHE_NAME = 'eskarityokalut-cache-66ffc3682c';
+const CACHE_NAME = 'eskarityokalut-cache-fb28e60d1b';
 
 const CORE_ASSETS = [
   './',
@@ -26,7 +26,10 @@ const CORE_ASSETS = [
   './tools/ajastin/ajastin.css',
   './tools/ajastin/dial.js',
   './tools/ajastin/balloon.js',
-  './tools/ajastin/ajastin.js'
+  './tools/ajastin/ajastin.js',
+  './tools/aanimittari/aanimittari.css',
+  './tools/aanimittari/meter.js',
+  './tools/aanimittari/aanimittari.js'
 ];
 
 const MEDIA_ASSETS = [
@@ -91,16 +94,19 @@ const ASSET_HASHES = {
   './img/animals/robotti.webp': 'b90d5a084049270b',
   './img/animals/sammakko.webp': '76971fac07d93850',
   './img/animals/yksisarvinen.webp': '7d1366650a3f4caa',
-  './index.html': '991c6289c799b998',
+  './index.html': '30287cb95151f00b',
   './manifest.json': '39e320a533cc68da',
-  './shared/app.js': 'eb8dbcbaad879735',
+  './shared/app.js': '5ed1d7438a9af156',
   './shared/audio.js': '2043c136aa8d2444',
-  './shared/hub-icons.js': '5c8b73566b0ffd91',
+  './shared/hub-icons.js': 'fb7b7181d00e2d8d',
   './shared/palette.css': '2dc0504722d63cf3',
   './shared/style.css': '945b042595ee980f',
   './shared/timer.js': 'a4e6b43c07a9f924',
   './shared/ui.js': '5fd7771c1bfe8572',
   './testi.html': '1da901307cc6db3a',
+  './tools/aanimittari/aanimittari.css': '017c3ad96a8e0b2b',
+  './tools/aanimittari/aanimittari.js': '6580bd3ad7d672fc',
+  './tools/aanimittari/meter.js': 'c17abd2c57d5d169',
   './tools/ajastin/ajastin.css': '3525fcc486033f9c',
   './tools/ajastin/ajastin.js': '7ab858c62fa3984c',
   './tools/ajastin/balloon.js': '5d7d4120f4029f01',

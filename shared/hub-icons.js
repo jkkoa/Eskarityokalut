@@ -6,5 +6,11 @@ window.HubIcons = {
     <path d="M60 60V24A36 36 0 0 0 24 60Z" fill="var(--cutout-coral)"/>
     <path d="M60 60H43" stroke="var(--cutout-petrol)" stroke-width="6" stroke-linecap="round"/>
     <circle cx="60" cy="60" r="7.5" fill="var(--cutout-petrol)"/>
+  </svg>`,
+  aanimittari: `<svg viewBox="0 0 120 120" aria-hidden="true">
+    <rect x="36" y="4" width="48" height="112" rx="17" fill="var(--cutout-petrol)"/>
+    <circle cx="60" cy="25" r="14" fill="var(--ink-deep)"/>
+    <circle cx="60" cy="60" r="14" fill="var(--ink-deep)"/>
+    <circle cx="60" cy="95" r="14" fill="var(--cutout-green)"/>
   </svg>`
 };
