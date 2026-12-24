@@ -89,7 +89,7 @@ button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
   border-radius: var(--radius-tile);
   background: var(--surface);
 }
-.controls .icon { position: relative; width: 26px; height: 26px; }
+.controls .icon { position: relative; width: 28px; height: 28px; stroke-width: 1.7; }   /* a clean 2 px line */
 .controls .fill { background: var(--cutout-mist); }
 
 /* Hub */
