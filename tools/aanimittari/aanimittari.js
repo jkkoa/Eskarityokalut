@@ -133,11 +133,18 @@ window.Aanimittari = (() => {
     });
   });
 
+  /* The coloured part of a slider's track ends under the middle of its knob, which is 34 px wide */
+  function paintSlider(input, value) {
+    input.value = value;
+    const share = (value - input.min) / (input.max - input.min);
+    input.style.setProperty('--at', `calc(17px + ${share} * (100% - 34px))`);
+  }
   function paintOptions() {
-    $('meter-boost').value = boost;
-    Meter.setBoost(boost);
-    $('meter-seconds').value = seconds;
+    paintSlider($('meter-boost'), boost);
+    paintSlider($('meter-seconds'), seconds);
+    $('meter-boost-text').textContent = boost > 0 ? `+${boost}` : String(boost).replace('-', '\u2212');
     $('meter-seconds-text').textContent = `${seconds} s`;
+    Meter.setBoost(boost);
     Meter.setSeconds(seconds);
   }
   $('meter-seconds').addEventListener('input', e => {

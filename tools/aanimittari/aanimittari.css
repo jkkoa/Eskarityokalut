@@ -1,10 +1,9 @@
 /* Äänimittari — the traffic light, and the teacher's settings behind the settings button */
 #aanimittari { --light-h: min(calc(var(--vh) * 90), 200vw); --row-h: clamp(52px, calc(var(--vh) * 9), 80px); }
 #aanimittari.is-deaf { --light-h: min(calc(var(--vh) * 78), 200vw); }
-#aanimittari[data-view="tune"] { --light-h: min(calc(var(--vh) * 56), 120vw); }
 .meter-view { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: min(calc(var(--vh) * 3), 28px); }
-.meter-view svg.meter-face { height: var(--light-h); aspect-ratio: 380 / 1040; overflow: visible; }
-#aanimittari[data-view="tune"] :is(#light, #meter-retry), #aanimittari[data-view="light"] :is(#scale, #meter-options) { display: none; }
+#light { height: var(--light-h); aspect-ratio: 380 / 1040; overflow: visible; }
+#aanimittari[data-view="tune"] :is(#light, #meter-retry), #aanimittari[data-view="light"] #meter-card { display: none; }
 #aanimittari:not(.is-deaf) #meter-retry { display: none; }
 
 .lamp { opacity: 0; transition: opacity var(--dur-lamp) var(--ease-soft); }
@@ -12,14 +11,34 @@
 #meter-retry { width: var(--row-h); height: var(--row-h); border-width: 2px; border-radius: var(--radius-tile); background: var(--surface); }
 #meter-retry .icon { width: 60%; height: 60%; stroke-width: 1.7; }
 
-/* Settings. The lines look thin, but the area that takes the finger is much bigger. */
-#scale { touch-action: none; }
+/* Settings: one white card, the same as the setup card in Eskaripelit. The scale on the left, the sliders on the right.
+ * The lines on the scale look thin, but the area that takes the finger is much bigger. */
+#meter-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 60px;
+  width: min(620px, 90vw);
+  padding: 44px 44px 44px 60px;
+  border: var(--stroke-w) solid var(--edge);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-sheet);
+}
+#scale { height: min(400px, calc(var(--vh) * 70)); aspect-ratio: 380 / 1040; overflow: visible; touch-action: none; }
 .edge { cursor: ns-resize; outline: none; }
-.edge path { stroke: var(--surface); stroke-width: 9; }
-.edge:focus-visible path { stroke-width: 16; }
-#meter-options { display: grid; gap: 14px; font-size: 22px; }
-#meter-options label { display: grid; grid-template-columns: 28px 260px 28px; align-items: center; gap: 16px; white-space: nowrap; }
-#meter-options .icon { width: 28px; height: 28px; stroke-width: 1.7; }
-#meter-options input { width: 100%; height: 44px; margin: 0; background: none; -webkit-appearance: none; appearance: none; touch-action: none; }
-#meter-options input::-webkit-slider-runnable-track { height: 6px; border-radius: var(--radius-pill); background: var(--cutout-mist); }
-#meter-options input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: var(--ink); }
+.edge path { stroke: var(--surface); stroke-width: 10; }
+.edge:focus-visible path { stroke-width: 18; }
+
+.meter-options { display: grid; gap: 52px; }
+.meter-options label { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; column-gap: 12px; row-gap: 10px; font-size: 22px; }
+.meter-options .icon { width: 26px; height: 26px; stroke-width: 1.9; }
+.meter-options input { --at: 50%; --from: 0%; grid-column: 1 / -1; width: 100%; height: 44px; margin: 0; background: none; -webkit-appearance: none; appearance: none; touch-action: none; outline: none; }
+.meter-options input::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(to right, var(--tap) min(var(--from), var(--at)), var(--ink) 0 max(var(--from), var(--at)), var(--tap) 0);
+}
+.meter-options input::-webkit-slider-thumb { -webkit-appearance: none; width: 34px; height: 34px; margin-top: -12px; border: var(--stroke-w) solid var(--ochre-deep); border-radius: 50%; background: var(--ochre); }
+.meter-options input:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--ink); outline-offset: 3px; }
+#meter-boost { --from: 50%; }

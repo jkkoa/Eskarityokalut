@@ -80,18 +80,28 @@
         <rect width="380" height="1040" rx="110" fill="var(--ink)"/>
         <g id="lamps"></g>
       </svg>
-      <svg id="scale" class="meter-face" viewBox="0 0 380 1040">
-        <defs><clipPath id="scale-shape"><rect x="22" y="22" width="336" height="996" rx="90"/></clipPath></defs>
-        <rect width="380" height="1040" rx="110" fill="var(--ink)"/>
-        <g id="zones" clip-path="url(#scale-shape)"></g>
-        <g id="needle" visibility="hidden"><path d="M-34 -13L-14 0L-34 13Z" fill="var(--ink)" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/><path d="M22 0H358" stroke="var(--ink)" stroke-width="5"/></g>
-        <g id="edge-high" class="edge" role="slider" tabindex="0" aria-label="Keltaisen ja punaisen raja" aria-valuemin="-75" aria-valuemax="-10"><rect x="-60" y="-60" width="500" height="120" fill="transparent"/><path d="M22 0H358"/></g>
-        <g id="edge-low" class="edge" role="slider" tabindex="0" aria-label="Vihreän ja keltaisen raja" aria-valuemin="-75" aria-valuemax="-10"><rect x="-60" y="-60" width="500" height="120" fill="transparent"/><path d="M22 0H358"/></g>
-      </svg>
       <button id="meter-retry" aria-label="Mikrofoni ei ole käytössä, yritä uudelleen"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M4 3l16 18"/></svg></button>
-      <div id="meter-options">
-        <label><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><input id="meter-boost" type="range" min="-24" max="24" step="2" aria-label="Mikrofonin herkkyys"></label>
-        <label><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.5 2.5"/></svg><input id="meter-seconds" type="range" min="1" max="10" step="1" aria-label="Keskiarvon pituus sekunteina"><span id="meter-seconds-text"></span></label>
+      <div id="meter-card">
+        <svg id="scale" viewBox="0 0 380 1040">
+          <defs><clipPath id="scale-shape"><rect x="22" y="22" width="336" height="996" rx="90"/></clipPath></defs>
+          <rect width="380" height="1040" rx="110" fill="var(--ink)"/>
+          <g id="zones" clip-path="url(#scale-shape)"></g>
+          <g id="needle" visibility="hidden"><path d="M-34 -13L-14 0L-34 13Z" fill="var(--ink)" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/><path d="M22 0H358" stroke="var(--ink)" stroke-width="5"/></g>
+          <g id="edge-high" class="edge" role="slider" tabindex="0" aria-label="Keltaisen ja punaisen raja" aria-valuemin="-75" aria-valuemax="-10"><rect x="-60" y="-60" width="500" height="120" fill="transparent"/><path d="M22 0H358"/></g>
+          <g id="edge-low" class="edge" role="slider" tabindex="0" aria-label="Vihreän ja keltaisen raja" aria-valuemin="-75" aria-valuemax="-10"><rect x="-60" y="-60" width="500" height="120" fill="transparent"/><path d="M22 0H358"/></g>
+        </svg>
+        <div class="meter-options">
+          <label>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
+            <span>Herkkyys</span><output id="meter-boost-text"></output>
+            <input id="meter-boost" type="range" min="-24" max="24" step="2">
+          </label>
+          <label>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.5 2.5"/></svg>
+            <span>Keskiarvo</span><output id="meter-seconds-text"></output>
+            <input id="meter-seconds" type="range" min="1" max="10" step="1">
+          </label>
+        </div>
       </div>
     </div>
     <nav class="controls" aria-label="Ohjaimet">
