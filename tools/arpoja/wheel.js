@@ -51,7 +51,7 @@ window.ArpojaWheel = ({ onEmpty }) => {
       parts.append(el);
     };
     add('circle', { r: 482, class: 'rim' });
-    if (!total) add('circle', { r: R, class: 'blank' });
+    add('circle', { r: R, class: 'blank' });   // white below the wedges, so no dark hairlines show between them
     for (const w of wedges) {
       const span = w.w / total * 360;
       w.start = at;

@@ -1,10 +1,10 @@
-/* Eskarityökalut — Atomic Offline PWA Service Worker (eskarityokalut-cache-42433dfe33)
+/* Eskarityökalut — Atomic Offline PWA Service Worker (eskarityokalut-cache-d05d7d6e1f)
  * Cache-first for every file, from one atomic cache per version. Adapted from Eskaripelit.
  * Updates copy unchanged files from the previous cache and download only the rest.
  * Eskaripelit lives on the same web address, so only caches with this app's own prefix are ever deleted.
  * After changing any file, run: node scripts/sync-sw-cache.mjs
  */
-const CACHE_NAME = 'eskarityokalut-cache-42433dfe33';
+const CACHE_NAME = 'eskarityokalut-cache-d05d7d6e1f';
 
 const CORE_ASSETS = [
   './',
@@ -99,7 +99,7 @@ const ASSET_HASHES = {
   './img/animals/robotti.webp': 'b90d5a084049270b',
   './img/animals/sammakko.webp': '76971fac07d93850',
   './img/animals/yksisarvinen.webp': '7d1366650a3f4caa',
-  './index.html': '056613b39270d6a0',
+  './index.html': '4a84fad1540d149b',
   './manifest.json': '39e320a533cc68da',
   './shared/app.js': '4d9f4d2ce74263c9',
   './shared/audio.js': '64ee0aa9a278a559',
@@ -116,11 +116,11 @@ const ASSET_HASHES = {
   './tools/ajastin/ajastin.js': 'f8b14abb12902177',
   './tools/ajastin/balloon.js': '5d7d4120f4029f01',
   './tools/ajastin/dial.js': 'ec841ef3de71d213',
-  './tools/arpoja/arpoja.css': 'd47378459259a51e',
+  './tools/arpoja/arpoja.css': 'a8906b072aa37fdc',
   './tools/arpoja/arpoja.js': 'cebfd0d758761834',
   './tools/arpoja/lists.js': 'c49daadea60c33c0',
   './tools/arpoja/settings.js': '39f87c3a8d9d49ef',
-  './tools/arpoja/wheel.js': '4f2160fe15e8fe99'
+  './tools/arpoja/wheel.js': 'eb31c302157156ce'
 };
 
 let cachePromise = null;
