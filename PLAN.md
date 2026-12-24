@@ -1,6 +1,6 @@
 # Eskarityökalut — Product & Technical Plan
 
-> **Status:** Plan approved, ready to build. A working try-out of `Ajastin` is in `prototypes/ajastin/`.  
+> **Status:** Phases 0 and 1 are built: the iPad test page (`testi.html`), the hub, offline support and `Ajastin`. Not yet tried on a real iPad.  
 > **Target devices:** Classroom iPads (landscape & portrait). Not planned for the Clevertouch.  
 > **Reference sibling project:** [`jkkoa/Eskaripelit`](https://github.com/jkkoa/Eskaripelit)
 
@@ -202,14 +202,13 @@ Wooden name sticks (`nimitikut`) are hard to beat for basic single-turn draws, b
 
 ## 4. Proposed Directory Structure
 
-`prototypes/ajastin/` holds the try-out of both timer modes and the switch between them. It is the reference for look, spacing, motion and sound. Move its code into `tools/ajastin/` when building, then delete the folder.
-
 ```text
 Eskarityokalut/
 ├── .nojekyll
 ├── README.md
 ├── PLAN.md
-├── index.html              # Frameless Hub + shell that owns the running timer
+├── index.html              # Frameless Hub + every tool's screen
+├── testi.html              # iPad test page (phase 0)
 ├── manifest.json           # PWA manifest
 ├── sw.js                   # Atomic content-hashed offline Service Worker
 ├── fonts/                  # Self-hosted SIL Andika (regular + bold woff2)
@@ -217,18 +216,20 @@ Eskarityokalut/
 ├── shared/
 │   ├── palette.css         # Single source of truth (tokens, colors, radii, motion)
 │   ├── style.css           # Base layout, touch hygiene, iPad layouts
-│   ├── ui.js               # Pointer hygiene, ghost-click shield, wake lock, storage
+│   ├── ui.js               # Storage, ghost-click shield, hold buttons, app updates
+│   ├── timer.js            # The running timer: end time, wake lock, survives a reload
+│   ├── app.js              # Shell: hub tiles, moving between hub and tools
 │   ├── audio.js            # Synthesized Web Audio chimes, ticks, challenge sounds
 │   └── hub-icons.js        # Clean 2-color SVG hub icons
 ├── tools/
 │   ├── ajastin/            # Time Timer + Haaste mode
 │   ├── aanimittari/        # Traffic-light acoustic voice meter
 │   └── arpoja/             # Wheel of Fortune + Pairs/Teams + built-in lists
-├── prototypes/ajastin/     # Try-out of both timer modes (reference, temporary)
+├── img/animals/            # The 24 hidden animals, from Eskaripelit
 └── scripts/
     ├── sw-hash.mjs         # Content-hash generator for sw.js
     ├── sync-sw-cache.mjs   # Updates sw.js precache manifest
-    └── check-ui.mjs        # Automated UI/token/SW-hash/randomness fairness checks
+    └── check-ui.mjs        # Automated UI/token/SW-hash checks
 ```
 
 ---
@@ -247,5 +248,6 @@ Build one tool, use it with the class for about a week, then start the next. Eac
 ## 6. Open Decisions
 
 1. **iPadOS version?** Below 18.4 the screen may sleep during a timer in the Home Screen app. The test page answers this.
+2. **Leaving a running timer.** The corner button is `✕` while a timer runs, so there is no way to another tool until it is stopped. Decide this, together with the timer chip from section 2, when `Arpoja` gives somewhere to go.
 
 **Settled:** the balloon design for `Haaste`; iPad only; the name stays `Eskarityökalut`.

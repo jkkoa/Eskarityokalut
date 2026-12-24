@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <title>iPad-testi · Eskarityökalut</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F1F6F7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="iPad-testi">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
+  <link rel="stylesheet" href="./shared/palette.css">
+  <style>
+    @font-face { font-family: 'EskariReader'; src: url('./fonts/andika-regular.woff2') format('woff2'); font-weight: 400 600; }
+    @font-face { font-family: 'EskariReader'; src: url('./fonts/andika-bold.woff2') format('woff2'); font-weight: 700 800; }
+    * { box-sizing: border-box; }
+    body { max-width: 760px; margin: 0 auto; padding: 24px; background: var(--bg-page); color: var(--ink); font: 400 19px/1.45 var(--font-main); }
+    h1 { font-size: 30px; }
+    h2 { margin: 0 0 8px; font-size: 22px; }
+    p { margin: 0 0 12px; }
+    section { margin: 0 0 18px; padding: 20px; border-radius: var(--radius-card); background: var(--surface); }
+    button { margin: 0 8px 8px 0; padding: 10px 18px; border: 2px solid var(--edge); border-bottom-width: 5px; border-radius: var(--radius-tile); background: var(--tap); color: inherit; font: 700 19px/1.2 var(--font-main); }
+    button:disabled { opacity: 0.5; }
+    output { display: block; font-weight: 700; white-space: pre-line; }
+    #level { height: 26px; margin: 0 0 12px; overflow: hidden; border-radius: var(--radius-pill); background: var(--tap); }
+    #level i { display: block; width: 100%; height: 100%; background: var(--sage); transform: scaleX(0); transform-origin: left; }
+  </style>
+</head>
+<body>
+  <h1>iPad-testi</h1>
+  <p>Tee kohdat järjestyksessä ja kopioi lopuksi tulokset. Mitään ei tallenneta tai lähetetä iPadin ulkopuolelle.</p>
+
+  <section><h2>1. Laite</h2><output id="device"></output></section>
+
+  <section>
+    <h2>2. Ääni</h2>
+    <p>Laita iPad äänettömälle Ohjauskeskuksesta ja äänenvoimakkuus päälle. Paina molempia.</p>
+    <button data-sound="auto">Soita A</button><button data-sound="playback">Soita B</button>
+    <p>Kuuluiko ääni?</p>
+    <button data-heard="ei kumpikaan">Ei kumpikaan</button><button data-heard="vain B">Vain B</button><button data-heard="molemmat">Molemmat</button><button data-heard="vain A">Vain A</button>
+    <output id="sound"></output>
+  </section>
+
+  <section>
+    <h2>3. Näyttö pysyy päällä</h2>
+    <p>Paina Aloita ja jätä iPad koskematta, kunnes automaattisen lukituksen aika on varmasti kulunut (Asetukset → Näyttö ja kirkkaus). Avaa lopuksi tämä sivu uudelleen, jos näyttö sammui.</p>
+    <button id="wake-start">Aloita</button>
+    <output id="wake"></output>
+  </section>
+
+  <section>
+    <h2>4. Mikrofoni</h2>
+    <p>Salli mikrofoni. Mittaa sitten jokainen taso 5 sekunnin ajan samalta etäisyydeltä.</p>
+    <button id="mic-start">Avaa mikrofoni</button>
+    <div id="level"><i></i></div>
+    <button data-level="hiljaa" disabled>Hiljaa</button><button data-level="puhe" disabled>Puhe</button><button data-level="kova" disabled>Kova ääni</button>
+    <output id="mic"></output>
+  </section>
+
+  <section>
+    <h2>5. Tallennus ja verkoton käyttö</h2>
+    <p>Sulje sovellus kokonaan ja avaa tämä sivu uudelleen. Avauskertojen pitäisi kasvaa. Kokeile sitten samaa lentokonetilassa.</p>
+    <output id="storage"></output>
+  </section>
+
+  <section><button id="copy">Kopioi tulokset</button><output id="copied"></output></section>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const KEY = 'eskarityokalut:v1:testi';
+  const results = {};
+  const report = (id, text) => { results[id] = text; $(id).textContent = text; };
+  const yes = v => (v ? 'kyllä' : 'ei');
+
+  /* 1. Device. iPads claim to be Macs, and only Safari itself tells its version. */
+  const ua = navigator.userAgent;
+  const version = ua.match(/Version\/([\d.]+)/)?.[1];
+  const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  report('device', [
+    `Safarin versio: ${version || 'ei näy täällä. Avaa sivu Safarissa tai katso Asetukset → Yleiset → Tietoja'}`,
+    `Avattu Koti-valikosta: ${yes(standalone)}`,
+    `Näytön pito päällä tuettu: ${yes('wakeLock' in navigator)}`,
+    `Ääni äänettömällä tuettu: ${yes('audioSession' in navigator)}`,
+    `Näyttö: ${innerWidth} × ${innerHeight}`
+  ].join('\n'));
+
+  /* 2. Sound: A is the normal way, B asks to play even in silent mode */
+  let ctx;
+  const session = type => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch { /* unsupported */ } };
+  const audio = async () => {
+    ctx ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state !== 'running') await ctx.resume();
+    return ctx;
+  };
+  for (const button of document.querySelectorAll('[data-sound]')) button.onclick = async () => {
+    session(button.dataset.sound);
+    const ac = await audio();
+    [523, 659, 784].forEach((f, i) => {
+      const osc = ac.createOscillator(), gain = ac.createGain(), at = ac.currentTime + i * 0.28;
+      osc.frequency.value = f;
+      gain.gain.setValueAtTime(0.0001, at);
+      gain.gain.exponentialRampToValueAtTime(0.16, at + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.6);
+      osc.connect(gain).connect(ac.destination);
+      osc.start(at);
+      osc.stop(at + 0.62);
+    });
+  };
+  for (const button of document.querySelectorAll('[data-heard]')) button.onclick = () => report('sound', `Kuului äänettömällä: ${button.dataset.heard}`);
+
+  /* 3. Wake lock */
+  let wakeFrom = 0, wakeEnded = '';
+  const wakeText = () => {
+    const s = Math.round((Date.now() - wakeFrom) / 1000);
+    return `Näyttö on pysynyt päällä ${Math.floor(s / 60)} min ${s % 60} s`;
+  };
+  $('wake-start').onclick = async () => {
+    if (!navigator.wakeLock) return report('wake', 'Ei tuettu tällä iPadilla');
+    try {
+      const lock = await navigator.wakeLock.request('screen');
+      wakeFrom = Date.now();
+      wakeEnded = '';
+      $('wake-start').disabled = true;
+      report('wake', wakeText());
+      lock.addEventListener('release', () => {
+        wakeEnded = `${wakeText()}, sitten sivu piilotettiin tai näyttö sammui`;
+        report('wake', wakeEnded);
+        $('wake-start').disabled = false;
+      });
+    } catch (err) { report('wake', `Ei onnistunut: ${err.name}`); }
+  };
+  setInterval(() => { if (wakeFrom && !wakeEnded) report('wake', wakeText()); }, 1000);
+
+  /* 4. Microphone: are quiet, talking and loud clearly apart? Only the momentary level is read. */
+  const CLEAR_DB = 6, MEASURE_MS = 5000;
+  const measured = {};
+  let settingsText = '', collecting = null;
+  const showMic = () => {
+    const lines = [settingsText, ...Object.entries(measured).map(([k, v]) => `${k}: ${v.toFixed(1)} dB (suhteellinen)`)];
+    const { hiljaa, puhe, kova } = measured;
+    if ([hiljaa, puhe, kova].every(Number.isFinite)) {
+      lines.push(puhe - hiljaa >= CLEAR_DB && kova - puhe >= CLEAR_DB
+        ? 'Tasot erottuvat selvästi: äänimittari voi toimia'
+        : 'Tasot eivät erotu selvästi: äänimittariin ei voi luottaa');
+    }
+    report('mic', lines.join('\n'));
+  };
+  $('mic-start').onclick = async () => {
+    $('mic-start').disabled = true;
+    try {
+      session('play-and-record');
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: { autoGainControl: false, noiseSuppression: false, echoCancellation: false } });
+      const s = stream.getAudioTracks()[0].getSettings();
+      const say = v => (v === undefined ? 'ei tietoa' : v ? 'päällä' : 'pois');
+      settingsText = `Tasonsäätö: ${say(s.autoGainControl)} · Kohinanpoisto: ${say(s.noiseSuppression)} · Kaiunpoisto: ${say(s.echoCancellation)}`;
+      const ac = await audio(), analyser = ac.createAnalyser();
+      analyser.fftSize = 2048;
+      ac.createMediaStreamSource(stream).connect(analyser);
+      const data = new Float32Array(analyser.fftSize);
+      setInterval(() => {
+        analyser.getFloatTimeDomainData(data);
+        const power = data.reduce((sum, v) => sum + v * v, 0) / data.length;
+        const db = 10 * Math.log10(power + 1e-10);
+        $('level').firstElementChild.style.transform = `scaleX(${Math.max(0, Math.min(1, (db + 80) / 80))})`;
+        collecting?.push(power);
+      }, 50);
+      document.querySelectorAll('[data-level]').forEach(b => { b.disabled = false; });
+      showMic();
+    } catch (err) {
+      $('mic-start').disabled = false;
+      report('mic', `Mikrofoni ei auennut: ${err.name}`);
+    }
+  };
+  for (const button of document.querySelectorAll('[data-level]')) button.onclick = () => {
+    if (collecting) return;
+    collecting = [];
+    button.disabled = true;
+    setTimeout(() => {
+      const mean = collecting.reduce((a, b) => a + b, 0) / Math.max(1, collecting.length);
+      measured[button.dataset.level] = 10 * Math.log10(mean + 1e-10);
+      collecting = null;
+      button.disabled = false;
+      showMic();
+    }, MEASURE_MS);
+  };
+
+  /* 5. Storage and offline */
+  (async () => {
+    let saved = null, works = true;
+    try {
+      saved = JSON.parse(localStorage.getItem(KEY)) || { first: new Date().toLocaleString('fi-FI'), opens: 0 };
+      saved.opens += 1;
+      localStorage.setItem(KEY, JSON.stringify(saved));
+    } catch { works = false; }
+    let offline = false, kept = false;
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+      offline = await Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise(r => setTimeout(r, 20000, false))]);
+    }
+    try { kept = await navigator.storage.persist(); } catch { /* unsupported */ }
+    report('storage', [
+      works ? `Avattu ${saved.opens} kertaa, ensimmäisen kerran ${saved.first}` : 'Tallennus ei toimi',
+      `Tallennus suojattu poistolta: ${yes(kept)}`,
+      `Valmis toimimaan ilman verkkoa: ${yes(offline)}`,
+      `Verkkoyhteys nyt: ${yes(navigator.onLine)}`
+    ].join('\n'));
+  })();
+  $('storage').textContent = 'Tarkistetaan…';
+
+  $('copy').onclick = async () => {
+    const names = { device: 'Laite', sound: 'Ääni', wake: 'Näyttö', mic: 'Mikrofoni', storage: 'Tallennus' };
+    const text = Object.entries(names).map(([id, name]) => `${name}\n${results[id] || 'ei testattu'}`).join('\n\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      $('copied').textContent = 'Kopioitu';
+    } catch { $('copied').textContent = text; }
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+/* Ajastin — the square dial and the balloon */
+#ajastin { --digit: min(15vw, calc(var(--vh) * 29)); --button-w: calc(var(--digit) * 2.06); }
+#confetti { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.dial-view, .balloon-view { position: absolute; inset: 0; display: grid; }
+.is-ready :is(.dial-view, .balloon-view) { transition: opacity var(--dur-fast), visibility var(--dur-fast); }
+[data-mode="balloon"] .dial-view, [data-mode="dial"] .balloon-view { opacity: 0; visibility: hidden; pointer-events: none; }
+[data-mode="balloon"] .to-balloon, [data-mode="dial"] .to-dial { display: none; }
+#mode .icon { width: 30px; height: 30px; stroke-width: 2.2; }
+#mute .cross, #mute[aria-pressed="true"] .waves { display: none; }
+#mute[aria-pressed="true"] .cross { display: inline; }
+
+/* Dial */
+.dial-view { align-content: center; justify-items: center; gap: min(calc(var(--vh) * 4), 34px); }
+#dial { --size: min(calc(var(--vh) * 74), 92vw); display: block; width: var(--size); height: var(--size); touch-action: none; outline: none; }
+#dial:focus-visible #dial-frame { stroke: var(--cutout-yellow); stroke-width: 8; }
+#dial text { font: 700 78px var(--font-main); fill: var(--ink); text-anchor: middle; }
+.dial-bar { width: var(--button-w); height: clamp(60px, calc(var(--vh) * 10), 96px); }
+
+/* Balloon */
+.balloon-view { grid-template-columns: auto auto; align-content: center; justify-content: center; align-items: center; justify-items: center; gap: 9vw; padding: 0 3vw; }
+#stage { position: relative; height: min(calc(var(--vh) * 80), 56vw); aspect-ratio: 0.68; }
+#stage > * { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#stage #star { inset: -7% -24% 3%; width: 148%; height: 104%; transform: scale(0); }
+#stage #star.is-shown { transform: scale(var(--burst-size)); animation: star-burst var(--dur-burst) var(--ease-burst) backwards; }
+@keyframes star-burst { from { transform: scale(0.15) rotate(-30deg); } }
+#animal { z-index: 2; object-fit: contain; padding: 17% 6% 25%; opacity: 0; pointer-events: none; -webkit-user-drag: none; }
+#animal.is-shown { opacity: 1; animation: animal-pop var(--dur-reveal) var(--ease-reveal) var(--dur-reveal-delay) backwards; }
+@keyframes animal-pop { from { transform: scale(0.2) rotate(-8deg); opacity: 0; } 30% { opacity: 1; } }
+
+#panel { position: relative; z-index: 2; display: grid; grid-template-columns: 100%; justify-items: center; gap: min(calc(var(--vh) * 6.5), 60px); width: var(--button-w); }
+.balloon-bar { width: 100%; height: clamp(84px, calc(var(--vh) * 13), 112px); }
+#clock { display: grid; width: max-content; grid-template-columns: auto auto auto; justify-items: center; align-items: center; }
+.digits { display: flex; height: 0.96em; border-radius: var(--radius-tile); font-size: var(--digit); line-height: 0.96; cursor: ns-resize; touch-action: none; outline-offset: 6px; }
+.digits:focus-visible { outline: 3px solid var(--ink); }
+.digits b { width: 0.585em; text-align: center; pointer-events: none; }
+.digits.is-up { animation: digits-up var(--dur-digit) ease-out; }
+.digits.is-down { animation: digits-down var(--dur-digit) ease-out; }
+@keyframes digits-up { from { transform: translateY(0.07em); } }
+@keyframes digits-down { from { transform: translateY(-0.07em); } }
+[data-phase="run"] .digits { cursor: default; }
+.colon { display: grid; align-content: space-between; justify-items: center; width: 0.3em; height: 0.5em; font-size: var(--digit); pointer-events: none; }
+.colon i { width: 0.135em; height: 0.135em; border-radius: 50%; background: var(--ink); }
+
+@media (orientation: portrait) {
+  #ajastin { --digit: min(25vw, calc(var(--vh) * 16)); }
+  .balloon-view { grid-template-columns: auto; gap: calc(var(--vh) * 5); padding: 0; }
+  #stage { height: min(calc(var(--vh) * 50), 104vw); }
+  #panel { gap: calc(var(--vh) * 4.5); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #stage .is-shown, .digits { animation: none !important; }
+}

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <title>Eskarityökalut</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#F1F6F7">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Eskarityökalut">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
+  <link rel="preload" href="./fonts/andika-bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./shared/palette.css">
+  <link rel="stylesheet" href="./shared/style.css">
+  <link rel="stylesheet" href="./tools/ajastin/ajastin.css">
+</head>
+<body>
+  <main id="hub" class="screen" aria-label="Työkalut"></main>
+
+  <section id="ajastin" class="screen" aria-label="Ajastin" data-mode="dial">
+    <div class="balloon-view">
+      <div id="stage">
+        <svg viewBox="130 8 382 562" aria-hidden="true">
+          <g id="balloon">
+            <path d="M303 430C292 478 318 498 328 528Q333 545 329 561" fill="none" stroke="var(--ink)" stroke-width="16" stroke-linecap="round"/>
+            <g fill="var(--cutout-coral)">
+              <path id="balloon-knot" d="M296 388L277 418Q270 430 283 431.5L330 435Q342 435 337 423L323 388Z"/>
+              <path id="balloon-body" d="M323 23C415 23 481 97 481 188C481 285 398 380 323 393Q308 396 294 392C232 375 160 285 160 195C160 97 232 23 323 23Z"/>
+            </g>
+          </g>
+        </svg>
+        <svg id="star" viewBox="-100 -100 200 200" aria-hidden="true"><path/></svg>
+        <img id="animal" alt="">
+      </div>
+      <div id="panel">
+        <div id="clock">
+          <div class="digits" id="minutes" role="spinbutton" tabindex="0" aria-label="Minuutit" aria-valuemin="0" aria-valuemax="60"></div>
+          <div class="colon"><i></i><i></i></div>
+          <div class="digits" id="seconds" role="spinbutton" tabindex="0" aria-label="Sekunnit" aria-valuemin="0" aria-valuemax="59"></div>
+        </div>
+        <div class="balloon-bar">
+          <button id="balloon-start" class="big-button" aria-label="Aloita"><svg class="icon" viewBox="0 0 24 24"><path class="solid" d="M8 5l11 7-11 7z"/></svg></button>
+          <button id="ready" class="big-button" aria-label="Valmis, pidä pohjassa" hidden>Valmis!<span class="fill" aria-hidden="true">Valmis!</span></button>
+          <button id="balloon-again" class="big-button" aria-label="Uudestaan" hidden><svg class="icon" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 3.5v4h-4"/></svg></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="dial-view">
+      <svg id="dial" viewBox="0 0 1000 1000" role="slider" tabindex="0" aria-label="Minuutit" aria-valuemin="0" aria-valuemax="60">
+        <rect id="dial-frame" x="8" y="8" width="984" height="984" rx="196" fill="var(--ink)"/>
+        <rect x="42" y="42" width="916" height="916" rx="164" fill="var(--surface)"/>
+        <g id="dial-ticks" stroke="var(--ink)" stroke-linecap="round"></g>
+        <path id="dial-wedge" fill="var(--cutout-coral)"/>
+        <g id="dial-hand" fill="var(--ink)"><rect x="487" y="376" width="26" height="124" rx="13"/><circle cx="500" cy="500" r="40"/></g>
+      </svg>
+      <div class="dial-bar">
+        <button id="dial-start" class="big-button" aria-label="Aloita"><svg class="icon" viewBox="0 0 24 24"><path class="solid" d="M8 5l11 7-11 7z"/></svg></button>
+        <button id="dial-again" class="big-button" aria-label="Uudestaan" hidden><svg class="icon" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 3.5v4h-4"/></svg></button>
+      </div>
+    </div>
+
+    <canvas id="confetti" aria-hidden="true"></canvas>
+
+    <nav class="controls" aria-label="Ohjaimet">
+      <button id="mode"><svg class="icon" viewBox="0 0 24 24"><g class="to-balloon"><path d="M12 2c3.7 0 6.3 2.8 6.3 6.3 0 3.7-3.2 7-6.3 7.7-3.1-.7-6.3-4-6.3-7.7C5.7 4.8 8.3 2 12 2z"/><path d="M12 16l-1.6 2.3h3.2zM12 18.3c-.9 1.6 1.2 2.2.4 4.2"/></g><g class="to-dial"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><path class="solid" d="M12 12V7a5 5 0 0 0-5 5z"/></g></svg></button>
+      <button id="mute" aria-label="Ääni pois" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+      <button id="home" data-home aria-label="Alkuun"><svg class="icon" viewBox="0 0 24 24"><path d="M3.5 11.5L12 4l8.5 7.5M6 9.8V20h12V9.8"/></svg></button>
+      <button id="stop" aria-label="Lopeta, pidä pohjassa" hidden><span class="fill"></span><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </nav>
+  </section>
+
+  <script src="./shared/ui.js"></script>
+  <script src="./shared/audio.js"></script>
+  <script src="./shared/timer.js"></script>
+  <script src="./shared/hub-icons.js"></script>
+  <script src="./tools/ajastin/dial.js"></script>
+  <script src="./tools/ajastin/balloon.js"></script>
+  <script src="./tools/ajastin/ajastin.js"></script>
+  <script src="./shared/app.js"></script>
+</body>
+</html>
