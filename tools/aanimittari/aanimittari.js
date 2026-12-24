@@ -19,19 +19,32 @@ window.Aanimittari = (() => {
   $('lamps').innerHTML = LAMP_Y.map((y, i) => `<circle cx="190" cy="${y}" r="146" fill="var(--ink-deep)"/>
     <circle class="lamp" cx="190" cy="${y}" r="146" fill="var(--cutout-${COLOURS[i]})"/>`).join('');
   const lamps = [...root.querySelectorAll('.lamp')], zones = [...root.querySelectorAll('.zones i')], edges = [$('edge-low'), $('edge-high')];
-  const zoneBox = root.querySelector('.zones');
+  const zoneBox = root.querySelector('.zones'), levelLine = root.querySelector('.line-level');
+  const lines = [root.querySelector('.line-low'), root.querySelector('.line-high')];
 
-  const shareOf = db => (UI.clamp(db, LOWEST, HIGHEST) - LOWEST) / (HIGHEST - LOWEST);
-  /* The coloured part of the scale is inside its frame */
-  const topOf = db => { const frame = zoneBox.clientTop; return `calc(${frame}px + (100% - ${2 * frame}px) * ${1 - shareOf(db)})`; };
+  /* The whole range of the scale fits on the straight sides, between the rounded corners, so no line ever reaches a corner */
+  function straight() {
+    const corner = zoneBox.offsetWidth * 110 / 380 - zoneBox.clientTop;
+    return { top: corner, height: zoneBox.clientHeight - 2 * corner };
+  }
+  const yOf = db => {
+    const { top, height } = straight();
+    return top + (HIGHEST - UI.clamp(db, LOWEST, HIGHEST)) / (HIGHEST - LOWEST) * height;
+  };
   function paintScale() {
-    const stops = [0, shareOf(limits[0]), shareOf(limits[1]), 1];
-    zones.forEach((zone, i) => { zone.style.height = `${(stops[i + 1] - stops[i]) * 100}%`; });
+    const stops = [zoneBox.clientHeight, yOf(limits[0]), yOf(limits[1]), 0];
+    zones.forEach((zone, i) => { zone.style.height = `${stops[i] - stops[i + 1]}px`; });
     edges.forEach((edge, i) => {
-      edge.style.top = topOf(limits[i]);
+      lines[i].style.top = `${stops[i + 1]}px`;
+      edge.style.top = `${zoneBox.clientTop + stops[i + 1]}px`;
       edge.setAttribute('aria-valuenow', Math.round(limits[i]));
     });
     Meter.setCeiling(limits[1]);
+  }
+  function paintLevel(db) {
+    const y = yOf(db);
+    levelLine.style.top = `${y}px`;
+    $('needle').style.top = `${zoneBox.clientTop + y}px`;
   }
   function showLamp(next, now) {
     if (next === lamp) return;
@@ -79,7 +92,7 @@ window.Aanimittari = (() => {
     Meter.stop();
     keepAwake(false);
     showLamp(-1, 0);
-    $('needle').hidden = true;
+    $('needle').hidden = levelLine.hidden = true;
     seen = null;
   }
   async function listen() {
@@ -95,8 +108,8 @@ window.Aanimittari = (() => {
     if (db !== null) follow(db, now);
     if (view === 'tune' && live !== null) {
       seen = seen === null ? live : seen + (live - seen) * 0.12;
-      $('needle').hidden = false;
-      $('needle').style.top = topOf(seen);
+      $('needle').hidden = levelLine.hidden = false;
+      paintLevel(seen);
     }
     frameId = requestAnimationFrame(frame);
   }
@@ -115,7 +128,7 @@ window.Aanimittari = (() => {
       edge.setPointerCapture(e.pointerId);
     });
     edge.addEventListener('pointermove', e => {
-      if (grab?.id === e.pointerId) setLimit(i, grab.db - (e.clientY - grab.y) / zoneBox.clientHeight * (HIGHEST - LOWEST));
+      if (grab?.id === e.pointerId) setLimit(i, grab.db - (e.clientY - grab.y) / straight().height * (HIGHEST - LOWEST));
     });
     for (const type of ['pointerup', 'pointercancel']) edge.addEventListener(type, e => {
       if (grab?.id !== e.pointerId) return;

@@ -1,10 +1,10 @@
-/* Eskarityökalut — Atomic Offline PWA Service Worker (eskarityokalut-cache-0444101e85)
+/* Eskarityökalut — Atomic Offline PWA Service Worker (eskarityokalut-cache-1fe9eb89ad)
  * Cache-first for every file, from one atomic cache per version. Adapted from Eskaripelit.
  * Updates copy unchanged files from the previous cache and download only the rest.
  * Eskaripelit lives on the same web address, so only caches with this app's own prefix are ever deleted.
  * After changing any file, run: node scripts/sync-sw-cache.mjs
  */
-const CACHE_NAME = 'eskarityokalut-cache-0444101e85';
+const CACHE_NAME = 'eskarityokalut-cache-1fe9eb89ad';
 
 const CORE_ASSETS = [
   './',
@@ -94,7 +94,7 @@ const ASSET_HASHES = {
   './img/animals/robotti.webp': 'b90d5a084049270b',
   './img/animals/sammakko.webp': '76971fac07d93850',
   './img/animals/yksisarvinen.webp': '7d1366650a3f4caa',
-  './index.html': '32164800392bdfac',
+  './index.html': '30c4ed41a51cfa3d',
   './manifest.json': '39e320a533cc68da',
   './shared/app.js': '5ed1d7438a9af156',
   './shared/audio.js': '2043c136aa8d2444',
@@ -104,8 +104,8 @@ const ASSET_HASHES = {
   './shared/timer.js': 'a4e6b43c07a9f924',
   './shared/ui.js': '5fd7771c1bfe8572',
   './testi.html': '1da901307cc6db3a',
-  './tools/aanimittari/aanimittari.css': '69c7e1886e63c218',
-  './tools/aanimittari/aanimittari.js': 'bb744338a9cd4d6c',
+  './tools/aanimittari/aanimittari.css': '39eeccc71fc21a26',
+  './tools/aanimittari/aanimittari.js': '1a432ac3d5ec2519',
   './tools/aanimittari/meter.js': '1535cbbf4194f971',
   './tools/ajastin/ajastin.css': '3525fcc486033f9c',
   './tools/ajastin/ajastin.js': '7ab858c62fa3984c',
