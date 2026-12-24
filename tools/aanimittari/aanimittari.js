@@ -7,14 +7,15 @@ window.Aanimittari = (() => {
   const COLOURS = ['green', 'yellow', 'coral'];
   const LOWEST = -75, HIGHEST = -10;           // the ends of the scale, in relative decibels
   const EDGE_GAP = 6;                          // no colour can be squeezed out
-  const STEP_BACK = 3, STAY_MS = 1500;         // going back down needs a clear drop, and no lamp just flashes by
+  const STEP_BACK = 3, SETTLED_MS = 3000;     // ...or a small drop that lasts
+  const STAY_MS = 1500;         // going back down needs a clear drop, and no lamp just flashes by
 
   let view = 'light', isOpen = false, frameId = 0, wake = null;
   let limits = [UI.store.number('meter:low', -48, LOWEST, HIGHEST), UI.store.number('meter:high', -32, LOWEST, HIGHEST)];
   if (limits[1] - limits[0] < EDGE_GAP) limits = [-48, -32];
   let seconds = UI.store.number('meter:seconds', 2, 1, 10);
   let boost = UI.store.number('meter:boost', 0, -24, 24);
-  let lamp = -1, lampAt = 0, seen = null;
+  let lamp = -1, lampAt = 0, belowAt = 0, seen = null;
 
   $('lamps').innerHTML = LAMP_Y.map((y, i) => `<circle cx="190" cy="${y}" r="146" fill="var(--ink-deep)"/>
     <circle class="lamp" cx="190" cy="${y}" r="146" fill="var(--cutout-${COLOURS[i]})"/>`).join('');
@@ -49,7 +50,7 @@ window.Aanimittari = (() => {
   function showLamp(next, now) {
     if (next === lamp) return;
     lamp = next;
-    lampAt = now;
+    lampAt = belowAt = now;
     lamps.forEach((el, i) => el.classList.toggle('is-lit', i === next));
   }
   const colourOf = db => (db > limits[1] ? 2 : db > limits[0] ? 1 : 0);
@@ -59,7 +60,9 @@ window.Aanimittari = (() => {
     if (lamp < 0) return showLamp(colourOf(db), now);
     if (now - lampAt < STAY_MS) return;
     let next = Math.max(lamp, colourOf(db));
-    while (next > 0 && db < limits[next - 1] - STEP_BACK) next--;
+    if (colourOf(db) >= lamp) belowAt = now;
+    const drop = now - belowAt > SETTLED_MS ? 0 : STEP_BACK;
+    while (next > 0 && db < limits[next - 1] - drop) next--;
     showLamp(next, now);
   }
 
