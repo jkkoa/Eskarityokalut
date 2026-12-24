@@ -6,13 +6,13 @@
 .is-ready :is(.dial-view, .balloon-view) { transition: opacity var(--dur-fast), visibility var(--dur-fast); }
 [data-mode="balloon"] .dial-view, [data-mode="dial"] .balloon-view { opacity: 0; visibility: hidden; pointer-events: none; }
 [data-mode="balloon"] .to-balloon, [data-mode="dial"] .to-dial { display: none; }
-#mode .icon { width: 30px; height: 30px; stroke-width: 2.2; }
 #mute .cross, #mute[aria-pressed="true"] .waves { display: none; }
 #mute[aria-pressed="true"] .cross { display: inline; }
 
 /* Dial */
 .dial-view { align-content: center; justify-items: center; gap: min(calc(var(--vh) * 4), 34px); }
 #dial { --size: min(calc(var(--vh) * 74), 92vw); display: block; width: var(--size); height: var(--size); touch-action: none; outline: none; }
+[data-phase="set"] #dial { cursor: grab; }
 #dial:focus-visible #dial-frame { stroke: var(--cutout-yellow); stroke-width: 8; }
 #dial text { font: 700 78px var(--font-main); fill: var(--ink); text-anchor: middle; }
 .dial-bar { width: var(--button-w); height: clamp(60px, calc(var(--vh) * 10), 96px); }
