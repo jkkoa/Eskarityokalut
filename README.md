@@ -2,11 +2,11 @@
 
 Esikoulun (6–7 v.) opettajan luokkatyökalut iPadille (vaaka & pysty). Täysin offline-toimiva PWA ilman mainoksia, tilejä tai verkkoseurantaa.
 
-> **Tila:** Ajastin ja iPad-testisivu on rakennettu, mutta niitä ei ole vielä kokeiltu oikealla iPadilla. Suunnitelma: [`PLAN.md`](./PLAN.md).
+> **Tila:** Ajastin, Äänimittari ja iPad-testisivu on rakennettu, mutta niitä ei ole vielä kokeiltu oikealla iPadilla. Suunnitelma: [`PLAN.md`](./PLAN.md).
 
 ## Työkalut
 
-1 on valmis kokeiltavaksi, 2 ja 3 ovat suunnitteilla:
+1 ja 3 ovat valmiita kokeiltavaksi, 2 on suunnitteilla:
 
 1. **Ajastin** — Time Timer -tyylinen kiekkoajastin sekä ryhmän yhteinen **Haaste**-tila (`Valmis!` ennen kuin aika loppuu) pukemiseen ja siivoukseen.
 2. **Arpoja** — Onnenpyörä sekä pari- ja ryhmäjako. Muistaa päivästä toiseen, kenen vuoro on jo ollut, ja jättää poissaolijat pois.
