@@ -1,11 +1,11 @@
 /* Ajastin, mode A — the square dial. Always 60 minutes, set by dragging.
- * The disc turns at half the speed of the finger, so single minutes are easy to hit. */
+ * The disc turns at half the speed of the finger, so single minutes are easy to hit.
+ * Once started, the time is locked: only the ✕ button can end it. */
 window.AjastinDial = ({ setPhase, phase }) => {
   const $ = id => document.getElementById(id);
   const dial = $('dial'), wedge = $('dial-wedge'), hand = $('dial-hand');
   const MIN = 60000, CENTRE = 500, RADIUS = 308, GEAR = 0.5;
   const HUB_R = 45, FACE_R = 470;            // a drag starts between these
-  const EDGE_REACH = 62, EDGE_MAX_R = 360;   // while running, how near the moving edge a finger must be
 
   let picked = UI.store.number('dial:minutes', 5, 1, 60);
   let minutes = picked;   // the time on the dial
@@ -40,7 +40,7 @@ window.AjastinDial = ({ setPhase, phase }) => {
   const turn = (to, from) => (to - from + 90) % 60 - 30;   // shortest way round, in minutes
 
   const pick = () => { picked = minutes; UI.store.set('dial:minutes', picked); };
-  const run = () => { RunningTimer.start('dial', minutes * MIN); setPhase('run'); };
+  const run = () => { grab = null; RunningTimer.start('dial', minutes * MIN); setPhase('run'); };
   function reset() {
     grab = null;
     minutes = picked;
@@ -49,9 +49,7 @@ window.AjastinDial = ({ setPhase, phase }) => {
 
   dial.addEventListener('pointerdown', e => {
     const p = polar(e);
-    if (grab || p.r < HUB_R || p.r > FACE_R || phase() === 'empty') return;
-    /* While it runs only the hand and the moving edge can be grabbed, so a stray touch changes nothing */
-    if (phase() === 'run' && (p.r > EDGE_MAX_R || Math.abs(turn(p.minute, minutes)) * p.r * Math.PI / 30 > EDGE_REACH)) return;
+    if (grab || p.r < HUB_R || p.r > FACE_R || phase() !== 'set') return;
     grab = { id: e.pointerId, last: p.minute, raw: minutes, moved: false };
     dial.setPointerCapture(e.pointerId);
   });
@@ -62,7 +60,7 @@ window.AjastinDial = ({ setPhase, phase }) => {
     grab.raw = UI.clamp(grab.raw + turn(p.minute, grab.last) * GEAR, 1, 60);
     grab.last = p.minute;
     const m = Math.round(grab.raw);
-    if (m !== Math.round(minutes)) {
+    if (m !== minutes) {
       Sound.tick();
       grab.moved = true;
       minutes = m;
@@ -72,17 +70,16 @@ window.AjastinDial = ({ setPhase, phase }) => {
     if (grab?.id !== e.pointerId) return;
     const { moved } = grab;
     grab = null;
-    if (!moved) return;
-    if (phase() === 'run') run(); else pick();
+    if (moved) pick();
   };
   dial.addEventListener('pointerup', letGo);
   dial.addEventListener('pointercancel', letGo);
   dial.addEventListener('keydown', e => {
     const step = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
-    if (!step || phase() === 'empty') return;
+    if (!step || phase() !== 'set') return;
     e.preventDefault();
-    minutes = UI.clamp(Math.round(minutes) + step, 1, 60);
-    if (phase() === 'run') run(); else pick();
+    minutes = UI.clamp(minutes + step, 1, 60);
+    pick();
   });
   $('dial-start').addEventListener('click', () => { Sound.start(); run(); });
   $('dial-again').addEventListener('click', reset);
@@ -95,11 +92,12 @@ window.AjastinDial = ({ setPhase, phase }) => {
       setPhase('run');
     },
     phaseChanged(p) {
+      dial.setAttribute('aria-disabled', p !== 'set');
       $('dial-start').hidden = p !== 'set';
       $('dial-again').hidden = p !== 'empty';
     },
     frame(now, dt, finish) {
-      if (phase() === 'run' && !grab) {
+      if (phase() === 'run') {
         minutes = Math.max(0, RunningTimer.left() / MIN);
         if (minutes <= 0) finish(Sound.timeUp);
       }

@@ -26,8 +26,8 @@
       <div id="stage">
         <svg viewBox="130 8 382 562" aria-hidden="true">
           <g id="balloon">
-            <path d="M303 430C292 478 318 498 328 528Q333 545 329 561" fill="none" stroke="var(--ink)" stroke-width="16" stroke-linecap="round"/>
-            <g fill="var(--cutout-coral)">
+            <path id="balloon-string" fill="none" stroke="var(--ink)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+            <g id="balloon-head" fill="var(--cutout-coral)">
               <path id="balloon-knot" d="M296 388L277 418Q270 430 283 431.5L330 435Q342 435 337 423L323 388Z"/>
               <path id="balloon-body" d="M323 23C415 23 481 97 481 188C481 285 398 380 323 393Q308 396 294 392C232 375 160 285 160 195C160 97 232 23 323 23Z"/>
             </g>
@@ -67,7 +67,7 @@
     <canvas id="confetti" aria-hidden="true"></canvas>
 
     <nav class="controls" aria-label="Ohjaimet">
-      <button id="mode"><svg class="icon" viewBox="0 0 24 24"><g class="to-balloon"><path d="M12 2c3.7 0 6.3 2.8 6.3 6.3 0 3.7-3.2 7-6.3 7.7-3.1-.7-6.3-4-6.3-7.7C5.7 4.8 8.3 2 12 2z"/><path d="M12 16l-1.6 2.3h3.2zM12 18.3c-.9 1.6 1.2 2.2.4 4.2"/></g><g class="to-dial"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><path class="solid" d="M12 12V7a5 5 0 0 0-5 5z"/></g></svg></button>
+      <button id="mode"><svg class="icon" viewBox="0 0 24 24"><g class="to-balloon"><path d="M12 2.5c3.5 0 6 2.6 6 5.9 0 3.6-3 6.9-6 7.5-3-.6-6-3.9-6-7.5 0-3.3 2.5-5.9 6-5.9z"/><path d="M12 15.9c-1.7 2 1.7 3.6 0 5.9"/></g><g class="to-dial"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><path class="solid" d="M12 12V7a5 5 0 0 0-5 5z"/></g></svg></button>
       <button id="mute" aria-label="Ääni pois" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
       <button id="home" data-home aria-label="Alkuun"><svg class="icon" viewBox="0 0 24 24"><path d="M3.5 11.5L12 4l8.5 7.5M6 9.8V20h12V9.8"/></svg></button>
       <button id="stop" aria-label="Lopeta, pidä pohjassa" hidden><span class="fill"></span><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
