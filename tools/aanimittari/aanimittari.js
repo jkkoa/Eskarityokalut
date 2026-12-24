@@ -2,13 +2,12 @@
  * It listens whenever it is open. Two views: light, and tune (the teacher's settings). */
 window.Aanimittari = (() => {
   const $ = id => document.getElementById(id);
-  const root = $('aanimittari'), scale = $('scale');
+  const root = $('aanimittari');
   const LAMP_Y = [850, 520, 190];              // green, yellow, red
   const COLOURS = ['green', 'yellow', 'coral'];
   const LOWEST = -75, HIGHEST = -10;           // the ends of the scale, in relative decibels
   const EDGE_GAP = 6;                          // no colour can be squeezed out
   const STEP_BACK = 3, STAY_MS = 1500;         // going back down needs a clear drop, and no lamp just flashes by
-  const SCALE_TOP = 22, SCALE_H = 996;
 
   let view = 'light', isOpen = false, frameId = 0, wake = null;
   let limits = [UI.store.number('meter:low', -48, LOWEST, HIGHEST), UI.store.number('meter:high', -32, LOWEST, HIGHEST)];
@@ -19,18 +18,17 @@ window.Aanimittari = (() => {
 
   $('lamps').innerHTML = LAMP_Y.map((y, i) => `<circle cx="190" cy="${y}" r="146" fill="var(--ink-deep)"/>
     <circle class="lamp" cx="190" cy="${y}" r="146" fill="var(--cutout-${COLOURS[i]})"/>`).join('');
-  $('zones').innerHTML = COLOURS.map(c => `<rect class="zone" x="22" width="336" fill="var(--cutout-${c})"/>`).join('');
-  const lamps = [...root.querySelectorAll('.lamp')], zones = [...root.querySelectorAll('.zone')], edges = [$('edge-low'), $('edge-high')];
+  const lamps = [...root.querySelectorAll('.lamp')], zones = [...root.querySelectorAll('.zones i')], edges = [$('edge-low'), $('edge-high')];
+  const zoneBox = root.querySelector('.zones');
 
-  const yOf = db => SCALE_TOP + (HIGHEST - UI.clamp(db, LOWEST, HIGHEST)) / (HIGHEST - LOWEST) * SCALE_H;
+  const shareOf = db => (UI.clamp(db, LOWEST, HIGHEST) - LOWEST) / (HIGHEST - LOWEST);
+  /* The coloured part of the scale is inside its frame */
+  const topOf = db => { const frame = zoneBox.clientTop; return `calc(${frame}px + (100% - ${2 * frame}px) * ${1 - shareOf(db)})`; };
   function paintScale() {
-    const stops = [SCALE_TOP + SCALE_H, yOf(limits[0]), yOf(limits[1]), SCALE_TOP];
-    zones.forEach((zone, i) => {
-      zone.setAttribute('y', stops[i + 1]);
-      zone.setAttribute('height', stops[i] - stops[i + 1]);
-    });
+    const stops = [0, shareOf(limits[0]), shareOf(limits[1]), 1];
+    zones.forEach((zone, i) => { zone.style.height = `${(stops[i + 1] - stops[i]) * 100}%`; });
     edges.forEach((edge, i) => {
-      edge.setAttribute('transform', `translate(0 ${yOf(limits[i])})`);
+      edge.style.top = topOf(limits[i]);
       edge.setAttribute('aria-valuenow', Math.round(limits[i]));
     });
     Meter.setCeiling(limits[1]);
@@ -75,12 +73,13 @@ window.Aanimittari = (() => {
     $('meter-tune').hidden = $('meter-home').hidden = next === 'tune';
     $('meter-done').hidden = next !== 'tune';
     seen = null;
+    if (next === 'tune') paintScale();   // the frame's width is known only once it shows
   }
   function rest() {
     Meter.stop();
     keepAwake(false);
     showLamp(-1, 0);
-    $('needle').setAttribute('visibility', 'hidden');
+    $('needle').hidden = true;
     seen = null;
   }
   async function listen() {
@@ -96,14 +95,13 @@ window.Aanimittari = (() => {
     if (db !== null) follow(db, now);
     if (view === 'tune' && live !== null) {
       seen = seen === null ? live : seen + (live - seen) * 0.12;
-      $('needle').setAttribute('visibility', 'visible');
-      $('needle').setAttribute('transform', `translate(0 ${yOf(seen).toFixed(1)})`);
+      $('needle').hidden = false;
+      $('needle').style.top = topOf(seen);
     }
     frameId = requestAnimationFrame(frame);
   }
 
   /* Settings: drag the two edges between the colours */
-  const yIn = e => new DOMPoint(e.clientX, e.clientY).matrixTransform(scale.getScreenCTM().inverse()).y;
   function setLimit(i, db) {
     limits[i] = i === 0 ? UI.clamp(db, LOWEST + EDGE_GAP, limits[1] - EDGE_GAP) : UI.clamp(db, limits[0] + EDGE_GAP, HIGHEST - EDGE_GAP);
     paintScale();
@@ -113,11 +111,11 @@ window.Aanimittari = (() => {
     let grab = null;
     edge.addEventListener('pointerdown', e => {
       if (grab) return;
-      grab = { id: e.pointerId, y: yIn(e), db: limits[i] };
+      grab = { id: e.pointerId, y: e.clientY, db: limits[i] };
       edge.setPointerCapture(e.pointerId);
     });
     edge.addEventListener('pointermove', e => {
-      if (grab?.id === e.pointerId) setLimit(i, grab.db - (yIn(e) - grab.y) / SCALE_H * (HIGHEST - LOWEST));
+      if (grab?.id === e.pointerId) setLimit(i, grab.db - (e.clientY - grab.y) / zoneBox.clientHeight * (HIGHEST - LOWEST));
     });
     for (const type of ['pointerup', 'pointercancel']) edge.addEventListener(type, e => {
       if (grab?.id !== e.pointerId) return;
@@ -133,15 +131,9 @@ window.Aanimittari = (() => {
     });
   });
 
-  /* The coloured part of a slider's track ends under the middle of its knob, which is 34 px wide */
-  function paintSlider(input, value) {
-    input.value = value;
-    const share = (value - input.min) / (input.max - input.min);
-    input.style.setProperty('--at', `calc(17px + ${share} * (100% - 34px))`);
-  }
   function paintOptions() {
-    paintSlider($('meter-boost'), boost);
-    paintSlider($('meter-seconds'), seconds);
+    $('meter-boost').value = boost;
+    $('meter-seconds').value = seconds;
     $('meter-boost-text').textContent = boost > 0 ? `+${boost}` : String(boost).replace('-', '\u2212');
     $('meter-seconds-text').textContent = `${seconds} s`;
     Meter.setBoost(boost);
@@ -167,6 +159,7 @@ window.Aanimittari = (() => {
     if (document.hidden) rest(); else listen();
   });
 
+  addEventListener('resize', () => { if (view === 'tune') paintScale(); });
   paintScale();
   paintOptions();
 
