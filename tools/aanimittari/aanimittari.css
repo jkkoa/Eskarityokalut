@@ -20,7 +20,7 @@
 .zones i:nth-child(1) { background: var(--cutout-green); }
 .zones i:nth-child(2) { background: var(--cutout-yellow); }
 .zones i:nth-child(3) { background: var(--cutout-coral); }
-/* The lines are inside the coloured area, so its rounded corners cut them. The part that takes the finger is separate and much bigger. */
+/* The lines are drawn inside the coloured area. The part that takes the finger is separate and much bigger. */
 .zones b { position: absolute; left: 0; right: 0; height: 4px; transform: translateY(-50%); background: var(--surface); }
 .zones .line-level { height: 2px; background: var(--ink); }
 #scale:has(#edge-low:focus-visible) .line-low, #scale:has(#edge-high:focus-visible) .line-high { height: 8px; }

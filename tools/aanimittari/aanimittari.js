@@ -22,27 +22,29 @@ window.Aanimittari = (() => {
   const zoneBox = root.querySelector('.zones'), levelLine = root.querySelector('.line-level');
   const lines = [root.querySelector('.line-low'), root.querySelector('.line-high')];
 
-  const shareOf = db => (UI.clamp(db, LOWEST, HIGHEST) - LOWEST) / (HIGHEST - LOWEST);
-  /* The coloured part of the scale is inside its frame */
-  const topOf = db => { const frame = zoneBox.clientTop; return `calc(${frame}px + (100% - ${2 * frame}px) * ${1 - shareOf(db)})`; };
+  /* The whole range of the scale fits on the straight sides, between the rounded corners, so no line ever reaches a corner */
+  function straight() {
+    const corner = zoneBox.offsetWidth * 110 / 380 - zoneBox.clientTop;
+    return { top: corner, height: zoneBox.clientHeight - 2 * corner };
+  }
+  const yOf = db => {
+    const { top, height } = straight();
+    return top + (HIGHEST - UI.clamp(db, LOWEST, HIGHEST)) / (HIGHEST - LOWEST) * height;
+  };
   function paintScale() {
-    const stops = [0, shareOf(limits[0]), shareOf(limits[1]), 1];
-    zones.forEach((zone, i) => { zone.style.height = `${(stops[i + 1] - stops[i]) * 100}%`; });
+    const stops = [zoneBox.clientHeight, yOf(limits[0]), yOf(limits[1]), 0];
+    zones.forEach((zone, i) => { zone.style.height = `${stops[i] - stops[i + 1]}px`; });
     edges.forEach((edge, i) => {
-      edge.style.top = topOf(limits[i]);
-      lines[i].style.top = `${(1 - shareOf(limits[i])) * 100}%`;
+      lines[i].style.top = `${stops[i + 1]}px`;
+      edge.style.top = `${zoneBox.clientTop + stops[i + 1]}px`;
       edge.setAttribute('aria-valuenow', Math.round(limits[i]));
     });
     Meter.setCeiling(limits[1]);
   }
-  /* The line stays a little inside the coloured area even at the very ends, and the arrow follows the rounded corners */
   function paintLevel(db) {
-    const frame = zoneBox.clientTop, height = zoneBox.clientHeight, corner = zoneBox.offsetWidth * 110 / 380;
-    const y = UI.clamp((1 - shareOf(db)) * height, 8, height - 8);
-    const intoCorner = Math.max(0, corner - (frame + Math.min(y, height - y)));
+    const y = yOf(db);
     levelLine.style.top = `${y}px`;
-    $('needle').style.top = `${frame + y}px`;
-    $('needle').style.left = `${corner - Math.sqrt(corner ** 2 - intoCorner ** 2)}px`;
+    $('needle').style.top = `${zoneBox.clientTop + y}px`;
   }
   function showLamp(next, now) {
     if (next === lamp) return;
@@ -126,7 +128,7 @@ window.Aanimittari = (() => {
       edge.setPointerCapture(e.pointerId);
     });
     edge.addEventListener('pointermove', e => {
-      if (grab?.id === e.pointerId) setLimit(i, grab.db - (e.clientY - grab.y) / zoneBox.clientHeight * (HIGHEST - LOWEST));
+      if (grab?.id === e.pointerId) setLimit(i, grab.db - (e.clientY - grab.y) / straight().height * (HIGHEST - LOWEST));
     });
     for (const type of ['pointerup', 'pointercancel']) edge.addEventListener(type, e => {
       if (grab?.id !== e.pointerId) return;
