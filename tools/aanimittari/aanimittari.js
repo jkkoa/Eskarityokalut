@@ -14,6 +14,7 @@ window.Aanimittari = (() => {
   let limits = [UI.store.number('meter:low', -48, LOWEST, HIGHEST), UI.store.number('meter:high', -32, LOWEST, HIGHEST)];
   if (limits[1] - limits[0] < EDGE_GAP) limits = [-48, -32];
   let seconds = UI.store.number('meter:seconds', 2, 1, 10);
+  let boost = UI.store.number('meter:boost', 0, -24, 24);
   let lamp = -1, lampAt = 0, seen = null;
 
   $('lamps').innerHTML = LAMP_Y.map((y, i) => `<circle cx="190" cy="${y}" r="146" fill="var(--ink-deep)"/>
@@ -132,7 +133,9 @@ window.Aanimittari = (() => {
     });
   });
 
-  function paintSeconds() {
+  function paintOptions() {
+    $('meter-boost').value = boost;
+    Meter.setBoost(boost);
     $('meter-seconds').value = seconds;
     $('meter-seconds-text').textContent = `${seconds} s`;
     Meter.setSeconds(seconds);
@@ -140,7 +143,12 @@ window.Aanimittari = (() => {
   $('meter-seconds').addEventListener('input', e => {
     seconds = Number(e.target.value);
     UI.store.set('meter:seconds', seconds);
-    paintSeconds();
+    paintOptions();
+  });
+  $('meter-boost').addEventListener('input', e => {
+    boost = Number(e.target.value);
+    UI.store.set('meter:boost', boost);
+    paintOptions();
   });
   $('meter-tune').addEventListener('click', () => { UI.shield(); setView('tune'); });
   $('meter-done').addEventListener('click', () => { UI.shield(); setView('light'); });
@@ -153,7 +161,7 @@ window.Aanimittari = (() => {
   });
 
   paintScale();
-  paintSeconds();
+  paintOptions();
 
   return {
     open() {
