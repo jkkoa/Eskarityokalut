@@ -1,10 +1,10 @@
-/* Eskarityökalut — Atomic Offline PWA Service Worker (eskarityokalut-cache-a554f7c7ce)
+/* Eskarityökalut — Atomic Offline PWA Service Worker (eskarityokalut-cache-93f2678b67)
  * Cache-first for every file, from one atomic cache per version. Adapted from Eskaripelit.
  * Updates copy unchanged files from the previous cache and download only the rest.
  * Eskaripelit lives on the same web address, so only caches with this app's own prefix are ever deleted.
  * After changing any file, run: node scripts/sync-sw-cache.mjs
  */
-const CACHE_NAME = 'eskarityokalut-cache-a554f7c7ce';
+const CACHE_NAME = 'eskarityokalut-cache-93f2678b67';
 
 const CORE_ASSETS = [
   './',
@@ -27,6 +27,11 @@ const CORE_ASSETS = [
   './tools/ajastin/dial.js',
   './tools/ajastin/balloon.js',
   './tools/ajastin/ajastin.js',
+  './tools/arpoja/arpoja.css',
+  './tools/arpoja/lists.js',
+  './tools/arpoja/wheel.js',
+  './tools/arpoja/settings.js',
+  './tools/arpoja/arpoja.js',
   './tools/aanimittari/aanimittari.css',
   './tools/aanimittari/meter.js',
   './tools/aanimittari/aanimittari.js'
@@ -94,11 +99,11 @@ const ASSET_HASHES = {
   './img/animals/robotti.webp': 'b90d5a084049270b',
   './img/animals/sammakko.webp': '76971fac07d93850',
   './img/animals/yksisarvinen.webp': '7d1366650a3f4caa',
-  './index.html': '30c4ed41a51cfa3d',
+  './index.html': '4a84fad1540d149b',
   './manifest.json': '39e320a533cc68da',
-  './shared/app.js': '5ed1d7438a9af156',
-  './shared/audio.js': '2043c136aa8d2444',
-  './shared/hub-icons.js': 'fb7b7181d00e2d8d',
+  './shared/app.js': '4d9f4d2ce74263c9',
+  './shared/audio.js': '64ee0aa9a278a559',
+  './shared/hub-icons.js': '97585288894555f9',
   './shared/palette.css': '2dc0504722d63cf3',
   './shared/style.css': '945b042595ee980f',
   './shared/timer.js': 'a4e6b43c07a9f924',
@@ -108,9 +113,14 @@ const ASSET_HASHES = {
   './tools/aanimittari/aanimittari.js': '93cbf7c71c90448e',
   './tools/aanimittari/meter.js': 'c728d2765cf27f5c',
   './tools/ajastin/ajastin.css': '3525fcc486033f9c',
-  './tools/ajastin/ajastin.js': '7ab858c62fa3984c',
+  './tools/ajastin/ajastin.js': 'f8b14abb12902177',
   './tools/ajastin/balloon.js': '5d7d4120f4029f01',
-  './tools/ajastin/dial.js': 'ec841ef3de71d213'
+  './tools/ajastin/dial.js': 'ec841ef3de71d213',
+  './tools/arpoja/arpoja.css': 'a8906b072aa37fdc',
+  './tools/arpoja/arpoja.js': 'cebfd0d758761834',
+  './tools/arpoja/lists.js': 'c49daadea60c33c0',
+  './tools/arpoja/settings.js': '39f87c3a8d9d49ef',
+  './tools/arpoja/wheel.js': '7227556b1d1ee934'
 };
 
 let cachePromise = null;

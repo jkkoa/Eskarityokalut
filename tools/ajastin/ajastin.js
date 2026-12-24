@@ -63,6 +63,7 @@ window.Ajastin = (() => {
 
   return {
     open() {
+      showMuted();
       const running = RunningTimer.current();
       setMode(running ? running.mode : mode);
       if (running) modes[mode].resume(); else modes[mode].reset();

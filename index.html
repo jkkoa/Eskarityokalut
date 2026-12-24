@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="./shared/palette.css">
   <link rel="stylesheet" href="./shared/style.css">
   <link rel="stylesheet" href="./tools/ajastin/ajastin.css">
+  <link rel="stylesheet" href="./tools/arpoja/arpoja.css">
   <link rel="stylesheet" href="./tools/aanimittari/aanimittari.css">
 </head>
 <body>
@@ -74,6 +75,39 @@
     </nav>
   </section>
 
+  <section id="arpoja" class="screen" aria-label="Arpoja" data-view="wheel">
+    <div class="wheel-view">
+      <button id="wheel-box" data-phase="idle" aria-label="Pyöräytä">
+        <svg id="wheel" viewBox="-500 -500 1000 1000" aria-hidden="true"></svg>
+        <svg id="wheel-needle" viewBox="0 0 130 120" aria-hidden="true"><path d="M8 60L104 18Q124 12 124 32V88Q124 108 104 102Z" fill="var(--cutout-coral)"/></svg>
+      </button>
+      <div id="wheel-card">
+        <div id="group-tabs" class="when-showing"><button id="group-add" aria-label="Uusi ryhmä"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+        <div id="group-names" class="when-showing"></div>
+        <div class="card-foot when-showing">
+          <button id="removes" role="switch" aria-label="Arvottu nimi poistuu pyörästä"><svg class="icon" viewBox="0 0 24 24"><path d="M10 4.5a8.5 8.5 0 1 0 8.5 8.5H10z"/><path d="M14 2.5A8 8 0 0 1 21.5 9.5H14z"/></svg><span class="track"></span></button>
+          <button id="group-edit" aria-label="Muokkaa ryhmää"><svg class="icon" viewBox="0 0 24 24"><path d="M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19zM14 6.5l3.5 3.5"/></svg></button>
+        </div>
+        <input id="group-title" class="when-editing" aria-label="Ryhmän nimi" maxlength="16" autocomplete="off">
+        <textarea id="group-text" class="when-editing" aria-label="Nimet, yksi riviä kohti" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+        <div class="card-foot when-editing">
+          <button id="group-delete" class="is-hold" aria-label="Poista ryhmä, pidä pohjassa"><span class="fill"></span><svg class="icon" viewBox="0 0 24 24"><path d="M4.5 6.5h15M9 6.5V4h6v2.5M6.5 6.5l1 13.5h9l1-13.5"/></svg></button>
+          <span></span>
+          <button id="group-save" aria-label="Valmis"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></button>
+        </div>
+      </div>
+      <button id="winner" hidden><span id="winner-paper" aria-hidden="true"></span></button>
+    </div>
+
+    <nav class="controls" aria-label="Ohjaimet">
+      <button id="arpoja-restart" aria-label="Kaikki takaisin pyörään, pidä pohjassa"><span class="fill"></span><svg class="icon" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M19 3.5v4h-4"/></svg></button>
+      <button id="arpoja-settings" aria-label="Asetukset"><svg class="icon" viewBox="0 0 24 24"><path d="M3.5 7.5h9M18.5 7.5h2M3.5 16.5h2M11.5 16.5h9"/><circle cx="15.5" cy="7.5" r="2.8"/><circle cx="8.5" cy="16.5" r="2.8"/></svg></button>
+      <button id="arpoja-mute" aria-label="Ääni pois" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+      <button id="arpoja-home" data-home aria-label="Alkuun"><svg class="icon" viewBox="0 0 24 24"><path d="M3.5 11.5L12 4l8.5 7.5M6 9.8V20h12V9.8"/></svg></button>
+      <button id="arpoja-done" aria-label="Sulje asetukset" hidden><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </nav>
+  </section>
+
   <section id="aanimittari" class="screen" aria-label="Äänimittari" data-view="light">
     <div class="meter-view">
       <svg id="light" class="meter-face" viewBox="0 0 380 1040" aria-hidden="true">
@@ -116,6 +150,10 @@
   <script src="./tools/ajastin/dial.js"></script>
   <script src="./tools/ajastin/balloon.js"></script>
   <script src="./tools/ajastin/ajastin.js"></script>
+  <script src="./tools/arpoja/lists.js"></script>
+  <script src="./tools/arpoja/wheel.js"></script>
+  <script src="./tools/arpoja/settings.js"></script>
+  <script src="./tools/arpoja/arpoja.js"></script>
   <script src="./tools/aanimittari/meter.js"></script>
   <script src="./tools/aanimittari/aanimittari.js"></script>
   <script src="./shared/app.js"></script>
