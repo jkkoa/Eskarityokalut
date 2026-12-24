@@ -1,13 +1,41 @@
 /* Äänimittari — listens to the room and gives one calm number. Only the momentary level is read: nothing is recorded or kept.
- * The number is the average of the decibel values of the last two seconds. Averaging decibels rather than power
- * means that a dropped pencil or a cough hardly moves it, while steady loud talk does within about two seconds. */
+ * - The number is the average of the decibel values of the last few seconds. Averaging decibels rather than power
+ *   means that a dropped pencil or a cough hardly moves it.
+ * - Short screams are left out completely. When the room suddenly goes over the ceiling (the red limit), those samples wait
+ *   to one side. If it is quiet again soon, they are thrown away. If the noise goes on, the whole room is loud and they count. */
 window.Meter = (() => {
-  const SAMPLE_MS = 50, WINDOW = 40, WARM_UP = 10;
-  const RUMBLE_HZ = 150;   // ventilation and footsteps below this are left out
+  const SAMPLE_MS = 50, WARM_UP = 10;
+  const RUMBLE_HZ = 150;             // ventilation and footsteps below this are left out
+  const BREATH = 400 / SAMPLE_MS;    // a pause this long ends a scream
+  const LIVE = 1000 / SAMPLE_MS;     // the settings view shows the last second as it is, screams and all
   let ctx = null, stream = null, timer = 0, turn = 0;
-  let samples = [];
+  let windowSize = 40, ceiling = Infinity;
+  let live = [], counted = [], waiting = [], quietFor = 0;
 
   const session = type => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch { /* not supported */ } };
+  const wake = () => { if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {}); };
+  /* If the iPad wants a touch before it lets us listen, any touch will do */
+  addEventListener('pointerdown', wake, { capture: true, passive: true });
+
+  const mean = list => (list.length < WARM_UP ? null : list.reduce((a, b) => a + b, 0) / list.length);
+  const keepLast = (list, n) => { if (list.length > n) list.splice(0, list.length - n); };
+
+  /* One sample, every 50 ms */
+  function push(db) {
+    live.push(db);
+    keepLast(live, LIVE);
+    const loud = db > ceiling, before = mean(counted);
+    if (waiting.length || (loud && before !== null && before < ceiling)) {
+      waiting.push(db);
+      quietFor = loud ? 0 : quietFor + 1;
+      if (quietFor >= BREATH) waiting = [];
+      else if (waiting.length > windowSize + 1000 / SAMPLE_MS) {
+        counted.push(...waiting);
+        waiting = [];
+      }
+    } else counted.push(db);
+    keepLast(counted, windowSize);
+  }
 
   function stop() {
     turn++;
@@ -15,27 +43,29 @@ window.Meter = (() => {
     stream?.getTracks().forEach(track => track.stop());
     ctx?.close().catch(() => {});
     stream = ctx = null;
-    samples = [];
+    live = [];
+    counted = [];
+    waiting = [];
     session('playback');
   }
 
-  /* Must be called from a tap. Rejects if the microphone cannot be used. onEnd: the iPad took the microphone away. */
+  /* Rejects if the microphone cannot be used. onEnd: the iPad took the microphone away. */
   async function start(onEnd) {
     stop();
     const mine = turn;
     session('play-and-record');
     ctx = new (window.AudioContext || window.webkitAudioContext)();
-    ctx.resume().catch(() => {});
+    wake();
     try {
       /* The iPad must not even out the volume, or loud and quiet would look the same */
       const opened = await navigator.mediaDevices.getUserMedia({ audio: { autoGainControl: false, noiseSuppression: false, echoCancellation: false } });
       if (mine !== turn) {
         opened.getTracks().forEach(track => track.stop());
-        return false;
+        return;
       }
       stream = opened;
     } catch (err) {
-      if (mine !== turn) return false;
+      if (mine !== turn) return;
       stop();
       throw err;
     }
@@ -47,18 +77,20 @@ window.Meter = (() => {
     ctx.createMediaStreamSource(stream).connect(high).connect(analyser);
     const data = new Float32Array(analyser.fftSize);
     timer = setInterval(() => {
-      if (ctx.state !== 'running') { ctx.resume().catch(() => {}); return; }
+      if (ctx.state !== 'running') { wake(); return; }
       analyser.getFloatTimeDomainData(data);
       let power = 0;
       for (const v of data) power += v * v;
-      samples.push(10 * Math.log10(power / data.length + 1e-9));
-      if (samples.length > WINDOW) samples.shift();
+      push(10 * Math.log10(power / data.length + 1e-9));
     }, SAMPLE_MS);
-    return true;
   }
 
-  /* Relative decibels, or null until there is enough to go on */
-  const level = () => (samples.length < WARM_UP ? null : samples.reduce((a, b) => a + b, 0) / samples.length);
-
-  return { start, stop, level };
+  return {
+    start, stop, push,
+    setSeconds(s) { windowSize = Math.round(s * 1000 / SAMPLE_MS); keepLast(counted, windowSize); },
+    setCeiling(db) { ceiling = db; },
+    /* Relative decibels, or null until there is enough to go on */
+    level: () => mean(counted),
+    liveLevel: () => mean(live)
+  };
 })();
