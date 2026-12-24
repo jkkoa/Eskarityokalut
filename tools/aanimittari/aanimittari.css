@@ -1,0 +1,26 @@
+/* Äänimittari — the traffic light, and the teacher's scale behind the settings button */
+#aanimittari { --light-h: min(calc(var(--vh) * 78), 215vw); }
+.meter-view { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: min(calc(var(--vh) * 3), 28px); }
+.meter-stack { display: grid; height: var(--light-h); aspect-ratio: 380 / 1040; }
+.meter-stack > svg { grid-area: 1 / 1; width: 100%; height: 100%; overflow: visible; touch-action: none; outline: none; }
+.is-ready .meter-stack > svg { transition: opacity var(--dur-fast), visibility var(--dur-fast); }
+#aanimittari[data-phase="tune"] #light, #aanimittari:not([data-phase="tune"]) #scale { opacity: 0; visibility: hidden; pointer-events: none; }
+.meter-bar { width: max(calc(var(--light-h) * 0.365), 200px); height: clamp(60px, calc(var(--vh) * 10), 96px); }
+
+.bubble { fill: var(--ink); stroke: var(--ink); stroke-width: 10; stroke-linejoin: round; }
+.bubble.is-off { fill: var(--ink-soft); stroke: var(--ink-soft); }
+.lamp { opacity: 0; transition: opacity var(--dur-lamp) var(--ease-soft); }
+.lamp.is-lit { opacity: 1; }
+#ring { transition: transform var(--dur-settle) var(--ease-soft); }
+#ring.is-dragged { transition: none; }
+#ring circle { stroke: var(--cutout-green); transition: stroke var(--dur-settle); }
+#light[aria-valuenow="1"] #ring circle { stroke: var(--cutout-yellow); }
+#light:focus-visible #ring circle { stroke-width: 22; }
+
+.zone { transition: opacity var(--dur-settle) var(--ease-soft); opacity: 0.45; }
+.zone.is-lit { opacity: 1; }
+.edge { cursor: ns-resize; outline: none; }
+.edge:focus-visible .edge-tab { stroke: var(--cutout-yellow); }
+
+#meter-start .icon-deaf, .is-deaf #meter-start .icon-play { display: none; }
+.is-deaf #meter-start .icon-deaf { display: inline; }

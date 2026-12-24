@@ -1,0 +1,29 @@
+  <section id="aanimittari" class="screen" aria-label="Äänimittari" data-phase="set">
+    <div class="meter-view">
+      <div class="meter-stack">
+        <svg id="light" viewBox="0 0 380 1040" role="slider" tabindex="0" aria-label="Tavoite" aria-valuemin="0" aria-valuemax="1">
+          <rect width="380" height="1040" rx="110" fill="var(--ink)"/>
+          <g id="lamps"></g>
+          <g id="ring"><circle r="157" fill="none" stroke-width="16"/></g>
+        </svg>
+        <svg id="scale" viewBox="0 0 380 1040">
+          <defs><clipPath id="scale-shape"><rect x="22" y="22" width="336" height="996" rx="90"/></clipPath></defs>
+          <rect width="380" height="1040" rx="110" fill="var(--ink)"/>
+          <rect x="22" y="22" width="336" height="996" rx="90" fill="var(--surface)"/>
+          <g id="zones" clip-path="url(#scale-shape)"></g>
+          <g id="needle" visibility="hidden"><path d="M-78 -36L-22 0L-78 36Z" fill="var(--ink)" stroke="var(--ink)" stroke-width="14" stroke-linejoin="round"/><path d="M22 0H358" stroke="var(--ink)" stroke-width="8"/></g>
+          <g id="edge-high" class="edge" role="slider" tabindex="0" aria-label="Keltaisen ja punaisen raja" aria-valuemin="-75" aria-valuemax="-10"><rect x="0" y="-70" width="520" height="140" fill="transparent"/><path d="M22 0H400" stroke="var(--surface)" stroke-width="14"/><rect class="edge-tab" x="396" y="-48" width="104" height="96" rx="30" fill="var(--surface)" stroke="var(--edge)" stroke-width="5"/><path d="M426 -11H470M426 11H470" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/></g>
+          <g id="edge-low" class="edge" role="slider" tabindex="0" aria-label="Vihreän ja keltaisen raja" aria-valuemin="-75" aria-valuemax="-10"><rect x="0" y="-70" width="520" height="140" fill="transparent"/><path d="M22 0H400" stroke="var(--surface)" stroke-width="14"/><rect class="edge-tab" x="396" y="-48" width="104" height="96" rx="30" fill="var(--surface)" stroke="var(--edge)" stroke-width="5"/><path d="M426 -11H470M426 11H470" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/></g>
+        </svg>
+      </div>
+      <div class="meter-bar">
+        <button id="meter-start" class="big-button" aria-label="Aloita"><svg class="icon" viewBox="0 0 24 24"><path class="solid icon-play" d="M8 5l11 7-11 7z"/><path class="icon-deaf" d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M4 3l16 18"/></svg></button>
+      </div>
+    </div>
+    <nav class="controls" aria-label="Ohjaimet">
+      <button id="meter-tune" aria-label="Säädä rajat"><svg class="icon" viewBox="0 0 24 24"><path d="M7 3v9M7 17v4M17 3v3M17 11v10"/><circle cx="7" cy="14.5" r="2.5"/><circle cx="17" cy="8.5" r="2.5"/></svg></button>
+      <button id="meter-home" data-home aria-label="Alkuun"><svg class="icon" viewBox="0 0 24 24"><path d="M3.5 11.5L12 4l8.5 7.5M6 9.8V20h12V9.8"/></svg></button>
+      <button id="meter-stop" aria-label="Lopeta, pidä pohjassa" hidden><span class="fill"></span><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button id="meter-done" aria-label="Valmis" hidden><svg class="icon" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+    </nav>
+  </section>
