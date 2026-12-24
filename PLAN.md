@@ -56,7 +56,7 @@ Mirror the proven architecture and visual craft of `Eskaripelit`, adapted for **
   - Zero raw hex colors or raw CSS durations outside `shared/palette.css`.
   - Character-free frameless Hub: clean square white tiles directly on the pale page, each with one crisp two-color graphic and the tool name underneath. Zero mascots, zero emojis.
 - **Only essential text:** No titles, instructions, praise or status lines inside a tool. Use a number, an icon or a shape first, and a word only when nothing else is clear (such as `Valmis!`). Icon buttons still carry a hidden label for VoiceOver.
-- **Control buttons, the same in every tool:** Small white square buttons with petrol outline icons, no other colours, in one row in the top right corner, and nowhere else. The outermost one is always the way out (`✕` while something is running, home otherwise), with sound to its left. A tool's own extra buttons, such as the noise meter's calibration, go further left in the same row.
+- **Control buttons, the same in every tool:** Small white square buttons with petrol outline icons (28 px, line weight 1.7 in a 24-unit drawing, so a clean 2 px line), no other colours, in one row in the top right corner, and nowhere else. The outermost one is always the way out (`✕` while something is running, home otherwise), with sound to its left. A tool's own extra buttons, such as the noise meter's calibration, go further left in the same row.
 - **Restricted palette:** Inside a tool use only white, mist, petrol, yellow, coral and green. Pastels are for wheel wedges only.
 - **Classroom touch & hardware hygiene:**
   - Ghost-click shield, resting-palm tolerance, iOS gesture prevention (`touch-action: none`).
@@ -87,7 +87,7 @@ Two modes for two different moments: a calm dial for waiting and working, and a 
 - **Always 60 minutes,** so a given time is always the same size, as on the physical timer. Short or exact times are what `Haaste` is for.
 - **Set by dragging:** The disc turns at half the speed of the finger, clicking softly from minute to minute, so single minutes are easy to hit. A drag can begin anywhere on the dial and adds to the time already shown. Range 1 to 60 minutes. The last time used is remembered (first time: 5 minutes).
 - **Start button under the dial:** The same green button as on the balloon screen. Lifting the finger does not start anything. The dial does not move when the button disappears.
-- **While it runs:** Only the hand and the moving edge can be grabbed, to add or take away time. Touching anywhere else does nothing. `✕` (short hold) stops it and returns to the chosen time.
+- **While it runs the time is locked,** so children cannot add more. Touching the dial does nothing. `✕` (short hold) stops it and returns to the chosen time.
 - **At zero:** Three soft marimba notes and an empty face, then the round-arrow button to go again. No flashing, no text.
 
 #### Switching between the two modes
@@ -98,11 +98,11 @@ Two modes for two different moments: a calm dial for waiting and working, and a 
 
 #### Mode B: `Haaste` (Beat-the-Timer Motivator — Dressing & Cleanup)
 - **Evidence & rationale:** In one preschool class of 18, a plain buzzer cut clean-up from about 11.6 to 4.3 minutes, for a full year and without prizes ([Wurtele & Drabman, 1984](https://www.sciencedirect.com/science/article/abs/pii/S000578948480009X)). The time was tightened gradually (8, 6, 5, then 4 min) and the class still missed it on roughly a quarter of days. The animation is our addition and is untested.
-- **Look: one balloon and one big number on an empty page.** The balloon is `Eskaripelit`'s own `ilmapallo` illustration, redrawn as a vector so it stays sharp at any size. No ground, no scenery.
+- **Look: one balloon and one big number on an empty page.** The balloon is `Eskaripelit`'s own `ilmapallo` illustration, redrawn as a vector so it stays sharp at any size. The balloon and its string float and sway in the air. No scenery.
   - **Countdown:** Large digits (`3:00`) show the exact time. The balloon loses air towards its knot, so children who do not read numbers can still see time running out.
   - **Ready in time (`Valmis!`):** The balloon swells and trembles under the finger while the button is held, then bursts into coral shreds and paper confetti. A paper burst opens and shows **the animal that was hiding inside**, taken from the `Eskaripelit` picture set. More time left gives a bigger burst. The time left stays on screen.
   - **Surprise:** All 24 pictures appear once before any repeats.
-  - **Time runs out (`0:00`):** The small balloon goes limp, with two soft notes. The animal is not shown, so there is a reason to try again.
+  - **Time runs out (`0:00`):** The balloon and string drop, the string curls up on the ground and the empty balloon flops down beside it, with two soft notes. The animal is not shown, so there is a reason to try again.
   - **Comfort:** A soft round pop, a mute button, no full-screen flashing, and a calmer version when the iPad's reduced motion setting is on.
 - **Choosing an exact time:** Swipe up or down on the minutes or seconds (1 minute or 5 seconds per step, 44 px of travel each, so it is slow enough to be exact). No arrows, no tapping. Range 0:05 to 60:00. The last time used is remembered.
 - **Burst size:** Set by the *share* of the chosen time still left, so a short and a long round feel the same.

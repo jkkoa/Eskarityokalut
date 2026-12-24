@@ -11,7 +11,7 @@ window.AjastinBalloon = ({ setPhase, phase }) => {
   const css = getComputedStyle(document.documentElement);
   const COLOURS = ['coral', 'yellow', 'green'].map(c => css.getPropertyValue(`--cutout-${c}`).trim());
 
-  const balloon = $('balloon'), body = $('balloon-body'), knot = $('balloon-knot');
+  const balloon = $('balloon'), head = $('balloon-head'), body = $('balloon-body'), knot = $('balloon-knot'), string = $('balloon-string');
   const star = $('star'), animal = $('animal'), canvas = $('confetti'), g = canvas.getContext('2d');
 
   let chosen = UI.store.number('balloon:seconds', 180, MIN_S, MAX_S);
@@ -25,10 +25,10 @@ window.AjastinBalloon = ({ setPhase, phase }) => {
       const a = i / 28 * TAU, r = i % 2 ? 66 : [97, 90, 95, 88][(i >> 1) % 4];
       return [Math.sin(a) * r, -Math.cos(a) * r];
     });
-    const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t].map(v => v.toFixed(1));
+    const towards = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t].map(v => v.toFixed(1));
     return points.map((c, i) => {
       const a = points[(i + 27) % 28], b = points[(i + 1) % 28];
-      return `${i ? 'L' : 'M'}${mix(c, a, 0.14)}Q${c.map(v => v.toFixed(1))} ${mix(c, b, 0.14)}`;
+      return `${i ? 'L' : 'M'}${towards(c, a, 0.14)}Q${c.map(v => v.toFixed(1))} ${towards(c, b, 0.14)}`;
     }).join('') + 'Z';
   })());
 
@@ -218,17 +218,88 @@ window.AjastinBalloon = ({ setPhase, phase }) => {
     paper = paper.filter(p => p.y < innerHeight + 60);
   }
 
+  /* The balloon hangs in the air with its string swaying below it. When the air is out, both drop: the tail of
+     the string lands first and curls up, and the empty balloon flops down beside it.
+     Lengths are in the units of the drawing. */
+  const STRING = 190, BEADS = 38;                 // length, and the number of points it is drawn through
+  const GROUND = 606, FLAT = 0.5;                 // FLAT: the ground is seen slightly from above
+  const FALL_MS = 560, FLOP_MS = 620, CURL_MS = 700;
+  const LANDING_X = 338, KNOT_LANDS = GROUND - 22;
+  const smooth = t => { const c = UI.clamp(t, 0, 1); return c * c * (3 - 2 * c); };
+  const mix = (a, b, t) => a + (b - a) * t;
+
+  /* The string at rest, from the knot to the tail: along the ground, then round into a tightening curl */
+  const curl = (() => {
+    const points = [], step = STRING / BEADS;
+    let x = LANDING_X, depth = 0, heading = Math.PI;
+    for (let i = 0; i <= BEADS; i++) {
+      points.push({ x, y: KNOT_LANDS + 3 * smooth(i / 8) + depth * FLAT });
+      const gone = i / BEADS;
+      heading += gone < 0.2 ? -0.03 : step / mix(42, 17, (gone - 0.2) / 0.8);
+      x += Math.cos(heading) * step;
+      depth -= Math.sin(heading) * step;
+    }
+    return points;
+  })();
+
+  /* The body, full and empty: the same curves, so one can turn into the other */
+  const FULL = [323, 23, 415, 23, 481, 97, 481, 188, 481, 285, 398, 380, 323, 393, 308, 396, 294, 392, 232, 375, 160, 285, 160, 195, 160, 97, 232, 23, 323, 23];
+  const EMPTY = [345, 50, 392, 40, 404, 100, 402, 188, 400, 285, 372, 385, 323, 393, 308, 396, 294, 392, 236, 360, 318, 290, 262, 215, 215, 140, 250, 50, 345, 50];
+  let shape = null;
+  function shapeBody(t) {
+    if (t === shape) return;
+    shape = t;
+    const v = FULL.map((n, i) => mix(n, EMPTY[i], t).toFixed(1));
+    body.setAttribute('d', `M${v.slice(0, 2)}C${v.slice(2, 8)}C${v.slice(8, 14)}Q${v.slice(14, 18)}C${v.slice(18, 24)}C${v.slice(24, 30)}Z`);
+  }
+
+  const floatY = clock => KNOT.tail + Math.sin(clock / 1300) * 5;
+
+  /* `since` = ms since the balloon began to fall, 0 while it floats */
+  function drawString(top, clock, since) {
+    const dropped = (KNOT_LANDS - KNOT.tail) * (since / FALL_MS) ** 2;
+    const points = curl.map((rest, i) => {
+      const share = i / BEADS;
+      const sway = Math.sin(share * 5.6 - clock / 620) * 13 * share ** 0.8;
+      const x = top.x + sway + 6 * share, y = top.y + share * STRING * 0.86;
+      if (!since) return { x, y };
+      const across = i === 0 ? 1 : smooth(since / (CURL_MS - 150 * share));
+      return {
+        x: i === 0 ? top.x : mix(x, rest.x, across),
+        y: i === 0 ? top.y : Math.min(floatY(clock) + share * STRING * 0.86 + dropped, rest.y)
+      };
+    });
+    const f = v => v.toFixed(1);
+    let d = `M${f(points[0].x)} ${f(points[0].y)}`;
+    for (let i = 1; i < BEADS; i++) {
+      const p = points[i], q = points[i + 1];
+      d += `Q${f(p.x)} ${f(p.y)} ${f((p.x + q.x) / 2)} ${f((p.y + q.y) / 2)}`;
+    }
+    string.setAttribute('d', d);
+  }
+
   function drawBalloon(now) {
     const calm = UI.isCalm();
+    const since = phase() !== 'empty' ? 0 : calm ? 1e6 : Math.max(0, now - phaseAt);
+    const clock = calm ? 0 : since ? phaseAt : now;          // the swaying stops where it was when the fall begins
     const air = SMALLEST + (1 - SMALLEST) * Math.sqrt(left), grown = air * (1 + swell * swell * 0.16);
     const tremble = calm ? 0 : swell * swell * Math.sin(now / 17) * 1.3;
-    const sway = calm ? 0 : Math.sin(now / 1500) * 1.6 + tremble;
-    let limp = 0;
-    if (phase() === 'empty') limp = 1 - (1 - UI.clamp((now - phaseAt) / 700, 0, 1)) ** 3;
-    const { x, y, tail } = KNOT, k = 0.55 + 0.45 * air;
-    balloon.setAttribute('transform', `translate(0 ${limp * 16}) rotate(${sway * (1 - limp)} 328 561)`);
+    const { x, y, tail } = KNOT;
+
+    const fall = Math.min(since / FALL_MS, 1) ** 2, flop = smooth((since - FALL_MS * 0.45) / FLOP_MS);
+    const bounce = UI.clamp((since - FALL_MS) / 240, 0, 1);
+    const top = {
+      x: mix(x + Math.sin(clock / 2100) * 4, LANDING_X, smooth(since / FALL_MS)),
+      y: mix(floatY(clock), KNOT_LANDS, fall) - 4 * bounce * (1 - bounce) * 8
+    };
+    const tilt = mix(Math.sin(clock / 1500) * 1.6 + tremble, 88, flop);
+    const k = mix(0.55 + 0.45 * air, 0.46, flop);
+
+    shapeBody(flop);
+    head.setAttribute('transform', `translate(${top.x} ${top.y}) rotate(${tilt}) translate(${-x} ${-tail})`);
     knot.setAttribute('transform', `translate(${x} ${tail}) scale(${k}) translate(${-x} ${-tail})`);
-    body.setAttribute('transform', `translate(${x} ${tail - (tail - y) * k}) rotate(${limp * 128}) scale(${grown * (1 - limp * 0.25)} ${grown * (1 + limp * 0.35)}) translate(${-x} ${-y})`);
+    body.setAttribute('transform', `translate(${x} ${tail - (tail - y) * k}) scale(${grown} ${grown * (1 + flop * 0.35)}) translate(${-x} ${-y})`);
+    drawString(top, clock, since);
   }
 
   return {
