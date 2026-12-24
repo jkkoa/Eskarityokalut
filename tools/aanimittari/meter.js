@@ -9,7 +9,7 @@ window.Meter = (() => {
   const BREATH = 400 / SAMPLE_MS;    // a pause this long ends a scream
   const LIVE = 1000 / SAMPLE_MS;     // the settings view shows the last second as it is, screams and all
   let ctx = null, stream = null, timer = 0, turn = 0;
-  let windowSize = 40, ceiling = Infinity;
+  let windowSize = 40, ceiling = Infinity, boost = 0;
   let live = [], counted = [], waiting = [], quietFor = 0;
 
   const session = type => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch { /* not supported */ } };
@@ -21,7 +21,8 @@ window.Meter = (() => {
   const keepLast = (list, n) => { if (list.length > n) list.splice(0, list.length - n); };
 
   /* One sample, every 50 ms */
-  function push(db) {
+  function push(heard) {
+    const db = heard + boost;
     live.push(db);
     keepLast(live, LIVE);
     const loud = db > ceiling, before = mean(counted);
@@ -88,6 +89,8 @@ window.Meter = (() => {
   return {
     start, stop, push,
     setSeconds(s) { windowSize = Math.round(s * 1000 / SAMPLE_MS); keepLast(counted, windowSize); },
+    /* Sensitivity: decibels added to everything that is heard */
+    setBoost(db) { boost = db; },
     setCeiling(db) { ceiling = db; },
     /* Relative decibels, or null until there is enough to go on */
     level: () => mean(counted),
