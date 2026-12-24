@@ -1,10 +1,10 @@
-/* Eskarityökalut — Atomic Offline PWA Service Worker (eskarityokalut-cache-2e1f6f3459)
+/* Eskarityökalut — Atomic Offline PWA Service Worker (eskarityokalut-cache-9c6d4d678c)
  * Cache-first for every file, from one atomic cache per version. Adapted from Eskaripelit.
  * Updates copy unchanged files from the previous cache and download only the rest.
  * Eskaripelit lives on the same web address, so only caches with this app's own prefix are ever deleted.
  * After changing any file, run: node scripts/sync-sw-cache.mjs
  */
-const CACHE_NAME = 'eskarityokalut-cache-2e1f6f3459';
+const CACHE_NAME = 'eskarityokalut-cache-9c6d4d678c';
 
 const CORE_ASSETS = [
   './',
@@ -104,7 +104,7 @@ const ASSET_HASHES = {
   './shared/timer.js': 'a4e6b43c07a9f924',
   './shared/ui.js': '5fd7771c1bfe8572',
   './testi.html': '1da901307cc6db3a',
-  './tools/aanimittari/aanimittari.css': '9a1405917ed17948',
+  './tools/aanimittari/aanimittari.css': '342646d04a505755',
   './tools/aanimittari/aanimittari.js': 'd47829b0949368df',
   './tools/aanimittari/meter.js': '1535cbbf4194f971',
   './tools/ajastin/ajastin.css': '3525fcc486033f9c',

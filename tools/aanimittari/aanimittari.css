@@ -1,6 +1,7 @@
 /* Äänimittari — the traffic light, and the teacher's settings behind the settings button */
 #aanimittari { --light-h: min(calc(var(--vh) * 90), 200vw); --row-h: clamp(52px, calc(var(--vh) * 9), 80px); }
-#aanimittari:is(.is-deaf, [data-view="tune"]) { --light-h: min(calc(var(--vh) * 78), 200vw); }
+#aanimittari.is-deaf { --light-h: min(calc(var(--vh) * 78), 200vw); }
+#aanimittari[data-view="tune"] { --light-h: min(calc(var(--vh) * 56), 120vw); }
 .meter-view { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: min(calc(var(--vh) * 3), 28px); }
 .meter-view svg.meter-face { height: var(--light-h); aspect-ratio: 380 / 1040; overflow: visible; }
 #aanimittari[data-view="tune"] :is(#light, #meter-retry), #aanimittari[data-view="light"] :is(#scale, #meter-options) { display: none; }
@@ -16,10 +17,9 @@
 .edge { cursor: ns-resize; outline: none; }
 .edge path { stroke: var(--surface); stroke-width: 9; }
 .edge:focus-visible path { stroke-width: 16; }
-#meter-options { display: flex; align-items: center; gap: 40px; height: var(--row-h); font-size: 22px; }
-#meter-options label { display: flex; align-items: center; gap: 14px; }
+#meter-options { display: grid; gap: 14px; font-size: 22px; }
+#meter-options label { display: grid; grid-template-columns: 28px 260px 28px; align-items: center; gap: 16px; white-space: nowrap; }
 #meter-options .icon { width: 28px; height: 28px; stroke-width: 1.7; }
-#meter-options input { width: 200px; height: 44px; margin: 0; background: none; -webkit-appearance: none; appearance: none; touch-action: none; }
+#meter-options input { width: 100%; height: 44px; margin: 0; background: none; -webkit-appearance: none; appearance: none; touch-action: none; }
 #meter-options input::-webkit-slider-runnable-track { height: 6px; border-radius: var(--radius-pill); background: var(--cutout-mist); }
 #meter-options input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: var(--ink); }
-#meter-seconds-text { width: 2.4em; }
