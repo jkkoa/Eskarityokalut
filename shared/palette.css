@@ -244,6 +244,7 @@
   --dur-burst: 700ms;
   --dur-reveal: 620ms;
   --dur-reveal-delay: 160ms;
+  --dur-lamp: 900ms; /* Äänimittari: the light changes slowly, so it never startles */
   --ease-burst: cubic-bezier(0.2, 1.6, 0.4, 1);
   --ease-reveal: cubic-bezier(0.34, 1.5, 0.64, 1);
 

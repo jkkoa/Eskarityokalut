@@ -3,7 +3,7 @@
 window.ArpojaWheel = () => {
   const $ = id => document.getElementById(id);
   const Lists = window.ArpojaLists;
-  const box = $('wheel-box'), wheel = $('wheel'), needle = $('needle'), winner = $('winner'), paper = $('winner-paper');
+  const box = $('wheel-box'), wheel = $('wheel'), needle = $('wheel-needle'), winner = $('winner'), paper = $('winner-paper');
   const TINTS = ['butter', 'sky', 'coral', 'sage', 'lavender', 'apricot', 'berry'].map(t => `var(--crayon-${t})`);
   const R = 468, HUB = 96, LABEL_R = 428;
   const SPIN_MS = 3400, CALM_MS = 700, PAUSE_MS = 260;
