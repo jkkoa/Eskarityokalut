@@ -1,10 +1,10 @@
-/* Eskarityökalut — Atomic Offline PWA Service Worker (eskarityokalut-cache-93f2678b67)
+/* Eskarityökalut — Atomic Offline PWA Service Worker (eskarityokalut-cache-bba516a330)
  * Cache-first for every file, from one atomic cache per version. Adapted from Eskaripelit.
  * Updates copy unchanged files from the previous cache and download only the rest.
  * Eskaripelit lives on the same web address, so only caches with this app's own prefix are ever deleted.
  * After changing any file, run: node scripts/sync-sw-cache.mjs
  */
-const CACHE_NAME = 'eskarityokalut-cache-93f2678b67';
+const CACHE_NAME = 'eskarityokalut-cache-bba516a330';
 
 const CORE_ASSETS = [
   './',
@@ -99,7 +99,7 @@ const ASSET_HASHES = {
   './img/animals/robotti.webp': 'b90d5a084049270b',
   './img/animals/sammakko.webp': '76971fac07d93850',
   './img/animals/yksisarvinen.webp': '7d1366650a3f4caa',
-  './index.html': '4a84fad1540d149b',
+  './index.html': '43418df3947191b4',
   './manifest.json': '39e320a533cc68da',
   './shared/app.js': '4d9f4d2ce74263c9',
   './shared/audio.js': '64ee0aa9a278a559',
@@ -107,20 +107,20 @@ const ASSET_HASHES = {
   './shared/palette.css': '2dc0504722d63cf3',
   './shared/style.css': '945b042595ee980f',
   './shared/timer.js': 'a4e6b43c07a9f924',
-  './shared/ui.js': '5fd7771c1bfe8572',
-  './testi.html': '1da901307cc6db3a',
-  './tools/aanimittari/aanimittari.css': '39eeccc71fc21a26',
-  './tools/aanimittari/aanimittari.js': '93cbf7c71c90448e',
-  './tools/aanimittari/meter.js': 'c728d2765cf27f5c',
+  './shared/ui.js': '521ca1f7e96a683b',
+  './testi.html': '82f69452e1d28a8d',
+  './tools/aanimittari/aanimittari.css': 'dbf83e434af7908f',
+  './tools/aanimittari/aanimittari.js': '07b1e1654a3faabb',
+  './tools/aanimittari/meter.js': '6a8a148a38489532',
   './tools/ajastin/ajastin.css': '3525fcc486033f9c',
   './tools/ajastin/ajastin.js': 'f8b14abb12902177',
   './tools/ajastin/balloon.js': '5d7d4120f4029f01',
-  './tools/ajastin/dial.js': 'ec841ef3de71d213',
-  './tools/arpoja/arpoja.css': 'a8906b072aa37fdc',
-  './tools/arpoja/arpoja.js': 'cebfd0d758761834',
-  './tools/arpoja/lists.js': 'c49daadea60c33c0',
-  './tools/arpoja/settings.js': '39f87c3a8d9d49ef',
-  './tools/arpoja/wheel.js': '7227556b1d1ee934'
+  './tools/ajastin/dial.js': '1abd7e88d1e05a43',
+  './tools/arpoja/arpoja.css': 'd72ff3069240959a',
+  './tools/arpoja/arpoja.js': '9f66805c4802a05a',
+  './tools/arpoja/lists.js': 'd1a80129a50621c2',
+  './tools/arpoja/settings.js': 'ab29c9016555f6f4',
+  './tools/arpoja/wheel.js': '0d772f0bfdcc6a3b'
 };
 
 let cachePromise = null;
@@ -234,11 +234,19 @@ self.addEventListener('fetch', event => {
         return cached;
       }
 
-      const res = await fetch(req);
-      if (res && res.ok) {
-        event.waitUntil(cache.put(req, res.clone()));
+      try {
+        const res = await fetch(req);
+        if (res && res.ok) {
+          event.waitUntil(cache.put(req, res.clone()));
+        }
+        return res;
+      } catch {
+        if (req.mode === 'navigate') {
+          const fallback = await cache.match('./index.html');
+          if (fallback) return fallback;
+        }
+        return new Response('', { status: 503, statusText: 'Offline' });
       }
-      return res;
     })
   );
 });

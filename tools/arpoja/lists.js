@@ -20,9 +20,16 @@ window.ArpojaLists = (() => {
   }
 
   /* Names taken off by hand come back the next day, even if the app stays open overnight */
-  const away = g => (g.awayOn === today() ? g.away ?? [] : []);
-  const drawn = g => (removes ? g.out ?? [] : []);
-  const isOff = name => { const g = group(); return away(g).includes(name) || drawn(g).includes(name); };
+  const away = g => (g?.awayOn === today() ? g.away ?? [] : []);
+  const drawn = g => (removes ? g?.out ?? [] : []);
+  const state = name => {
+    const g = group();
+    if (away(g).includes(name)) return 'away';
+    if (drawn(g).includes(name)) return 'drawn';
+    return 'on';
+  };
+  const isOff = name => state(name) !== 'on';
+  const hasDrawn = () => Boolean(removes && group()?.out?.length);
 
   /* The names on the wheel. When the last one has been drawn, everyone comes back. */
   function left() {
@@ -51,7 +58,7 @@ window.ArpojaLists = (() => {
   }
 
   return {
-    random, left, restart, isOff,
+    random, left, restart, isOff, state, hasDrawn,
     groups: () => groups,
     current: group,
     select(id) { current = id; store.set('arpoja:group', id); },
@@ -60,7 +67,8 @@ window.ArpojaLists = (() => {
     take(name) {
       if (!removes) return;
       const g = group();
-      g.out = [...(g.out ?? []), name];
+      if (!g) return;
+      if (!(g.out ?? []).includes(name)) g.out = [...(g.out ?? []), name];
       save();
     },
     /* By hand: off the wheel for today, or back on it */
@@ -79,7 +87,12 @@ window.ArpojaLists = (() => {
       if (!items.length) {
         groups = groups.filter(g => g !== old);
       } else if (old) {
-        Object.assign(old, { name: title, items, out: (old.out ?? []).filter(n => items.includes(n)) });
+        Object.assign(old, {
+          name: title,
+          items,
+          out: (old.out ?? []).filter(n => items.includes(n)),
+          away: (old.away ?? []).filter(n => items.includes(n))
+        });
       } else {
         id = `g${Date.now()}`;
         groups = [...groups, { id, name: title, items, out: [] }];

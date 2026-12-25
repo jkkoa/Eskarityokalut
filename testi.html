@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#F1F6F7">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="iPad-testi">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
   <link rel="stylesheet" href="./shared/palette.css">
   <style>
@@ -134,7 +135,8 @@
   /* 4. Microphone: are quiet, talking and loud clearly apart? Only the momentary level is read. */
   const CLEAR_DB = 6, MEASURE_MS = 5000;
   const measured = {};
-  let settingsText = '', collecting = null;
+  let settingsText = '', collecting = null, micTimer = 0;
+  const levelButtons = [...document.querySelectorAll('[data-level]')];
   const showMic = () => {
     const lines = [settingsText, ...Object.entries(measured).map(([k, v]) => `${k}: ${v.toFixed(1)} dB (suhteellinen)`)];
     const { hiljaa, puhe, kova } = measured;
@@ -157,29 +159,40 @@
       analyser.fftSize = 2048;
       ac.createMediaStreamSource(stream).connect(analyser);
       const data = new Float32Array(analyser.fftSize);
-      setInterval(() => {
+      clearInterval(micTimer);
+      micTimer = setInterval(() => {
         analyser.getFloatTimeDomainData(data);
         const power = data.reduce((sum, v) => sum + v * v, 0) / data.length;
         const db = 10 * Math.log10(power + 1e-10);
         $('level').firstElementChild.style.transform = `scaleX(${Math.max(0, Math.min(1, (db + 80) / 80))})`;
         collecting?.push(power);
       }, 50);
-      document.querySelectorAll('[data-level]').forEach(b => { b.disabled = false; });
+      addEventListener('pagehide', () => { clearInterval(micTimer); stream.getTracks().forEach(t => t.stop()); }, { once: true });
+      levelButtons.forEach(b => { b.disabled = false; });
       showMic();
     } catch (err) {
       $('mic-start').disabled = false;
       report('mic', `Mikrofoni ei auennut: ${err.name}`);
     }
   };
-  for (const button of document.querySelectorAll('[data-level]')) button.onclick = () => {
+  for (const button of levelButtons) button.onclick = () => {
     if (collecting) return;
     collecting = [];
-    button.disabled = true;
+    const label = button.textContent;
+    let left = Math.ceil(MEASURE_MS / 1000);
+    levelButtons.forEach(b => { b.disabled = true; });
+    button.textContent = `${label} (${left} s)`;
+    const tick = setInterval(() => {
+      left -= 1;
+      if (left > 0) button.textContent = `${label} (${left} s)`;
+    }, 1000);
     setTimeout(() => {
+      clearInterval(tick);
       const mean = collecting.reduce((a, b) => a + b, 0) / Math.max(1, collecting.length);
       measured[button.dataset.level] = 10 * Math.log10(mean + 1e-10);
       collecting = null;
-      button.disabled = false;
+      button.textContent = label;
+      levelButtons.forEach(b => { b.disabled = false; });
       showMic();
     }, MEASURE_MS);
   };

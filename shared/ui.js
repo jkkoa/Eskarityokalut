@@ -45,6 +45,7 @@ window.UI = (() => {
 
   /* Hold to confirm. Only the finger that started the hold can end it, so a resting palm changes nothing.
      The owner calls hold.step(now) on every frame. */
+  const HOLD_SLOP = 12;
   let active = null;
   const hold = {
     add(button, ms, done, onProgress = () => {}) {
@@ -60,7 +61,7 @@ window.UI = (() => {
           begin('key');
         }
       });
-      button.addEventListener('keyup', () => { if (active?.pointer === 'key') hold.cancel(); });
+      button.addEventListener('blur', () => { if (active?.button === button && active.pointer === 'key') hold.cancel(); });
       fill.addEventListener('transitionend', () => fill.classList.remove('is-relaxing'));
     },
     step(now) {
@@ -83,9 +84,16 @@ window.UI = (() => {
     },
     isActive: button => active?.button === button
   };
+  addEventListener('pointermove', e => {
+    if (!active || active.pointer !== e.pointerId) return;
+    const b = active.button.getBoundingClientRect();
+    if (e.clientX < b.left - HOLD_SLOP || e.clientX > b.right + HOLD_SLOP
+      || e.clientY < b.top - HOLD_SLOP || e.clientY > b.bottom + HOLD_SLOP) hold.cancel();
+  });
   for (const type of ['pointerup', 'pointercancel']) {
     addEventListener(type, e => { if (active?.pointer === e.pointerId) hold.cancel(); });
   }
+  addEventListener('keyup', () => { if (active?.pointer === 'key') hold.cancel(); });
   addEventListener('blur', hold.cancel);
   document.addEventListener('visibilitychange', () => { if (document.hidden) hold.cancel(); });
 

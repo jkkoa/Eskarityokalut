@@ -23,7 +23,8 @@ window.Meter = (() => {
 
   const mean = list => (list.length < WARM_UP ? null : list.reduce((a, b) => a + b, 0) / list.length);
   const keepLast = (list, n) => { if (list.length > n) list.splice(0, list.length - n); };
-  const patience = () => windowSize + 1000 / SAMPLE_MS;   // how long noise must go on before it counts
+  const MAX_PATIENCE_BASE = 3000 / SAMPLE_MS;   // cap scream confirmation so long averaging windows stay responsive
+  const patience = () => Math.min(windowSize, MAX_PATIENCE_BASE) + 1000 / SAMPLE_MS;   // how long noise must go on before it counts
 
   /* One sample, every 50 ms */
   function push(heard) {
@@ -39,7 +40,9 @@ window.Meter = (() => {
       counted = recent.slice(-windowSize);
     } else {
       if (roomIsLoud && share < CALM_SHARE) roomIsLoud = false;
-      if (!loud || roomIsLoud || counted.length < WARM_UP) counted.push(db);
+      /* Before the whole room is confirmed loud, cap spikes at the red ceiling instead of dropping them
+         so short screams cannot trigger red while normal speech peaks still count cleanly. */
+      counted.push(!loud || roomIsLoud || counted.length < WARM_UP ? db : ceiling);
     }
     keepLast(counted, windowSize);
   }
@@ -94,20 +97,22 @@ window.Meter = (() => {
     let aliveAt = openedAt, previous = 0;
     timer = setInterval(() => {
       const now = performance.now();
-      if (ctx.state === 'running') {
-        nodes.analyser.getFloatTimeDomainData(data);
-        let power = 0;
-        for (const v of data) power += v * v;
-        /* A real microphone never gives pure silence, or exactly the same sound twice */
-        if (Number.isFinite(power) && power > 0 && power !== previous) {
-          previous = power;
-          aliveAt = now;
-          push(10 * Math.log10(power / data.length + 1e-9));
-          return;
-        }
-      } else wake();
-      /* Before the first touch Safari may keep everything waiting, and opening again would not help */
-      if (ctx.state !== 'running' && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+      if (ctx.state !== 'running') {
+        /* Safari may suspend a new AudioContext after returning from background until tapped; do not reopen getUserMedia in a loop */
+        wake();
+        aliveAt = now;
+        return;
+      }
+      nodes.analyser.getFloatTimeDomainData(data);
+      let power = 0;
+      for (const v of data) power += v * v;
+      /* A real microphone never gives pure silence, or exactly the same sound twice */
+      if (Number.isFinite(power) && power > 0 && power !== previous) {
+        previous = power;
+        aliveAt = now;
+        push(10 * Math.log10(power / data.length + 1e-9));
+        return;
+      }
       if (now - aliveAt > DEAD_MS && now - openedAt > retryMs) reopen();
     }, SAMPLE_MS);
   }

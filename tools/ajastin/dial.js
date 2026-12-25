@@ -50,13 +50,14 @@ window.AjastinDial = ({ setPhase, phase }) => {
   dial.addEventListener('pointerdown', e => {
     const p = polar(e);
     if (grab || p.r < HUB_R || p.r > FACE_R || phase() !== 'set') return;
-    grab = { id: e.pointerId, last: p.minute, raw: minutes, moved: false };
+    grab = { id: e.pointerId, last: p.minute, raw: minutes, moved: false, inHub: false };
     dial.setPointerCapture(e.pointerId);
   });
   dial.addEventListener('pointermove', e => {
     if (grab?.id !== e.pointerId) return;
     const p = polar(e);
-    if (p.r < HUB_R) return;
+    if (p.r < HUB_R) { grab.inHub = true; return; }
+    if (grab.inHub) { grab.last = p.minute; grab.inHub = false; return; }
     grab.raw = UI.clamp(grab.raw + turn(p.minute, grab.last) * GEAR, 1, 60);
     grab.last = p.minute;
     const m = Math.round(grab.raw);

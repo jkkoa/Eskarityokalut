@@ -2,13 +2,22 @@
 window.ArpojaSettings = () => {
   const $ = id => document.getElementById(id);
   const Lists = window.ArpojaLists;
-  const tabs = $('group-tabs'), names = $('group-names'), title = $('group-title'), text = $('group-text');
+  const root = $('arpoja'), tabs = $('group-tabs'), names = $('group-names'), title = $('group-title'), text = $('group-text');
   let editing = false, editId = null;
 
-  function button(label, pressed, onClick) {
+  const syncViewport = () => {
+    const h = window.visualViewport ? window.visualViewport.height : innerHeight;
+    root.style.setProperty('--vvh', `${Math.round(h)}px`);
+  };
+  window.visualViewport?.addEventListener('resize', syncViewport);
+  addEventListener('resize', syncViewport);
+  syncViewport();
+
+  function button(label, pressed, onClick, state) {
     const b = document.createElement('button');
     b.textContent = label;
     b.setAttribute('aria-pressed', pressed);
+    if (state) b.dataset.state = state;
     b.addEventListener('click', onClick);
     return b;
   }
@@ -17,9 +26,13 @@ window.ArpojaSettings = () => {
     $('wheel-card').classList.toggle('is-editing', editing);
     if (editing) return;
     const now = Lists.current();
+    if (!now) return;
     const plus = $('group-add');
     tabs.replaceChildren(...Lists.groups().map(g => button(g.name, g === now, () => { Lists.select(g.id); render(); })), plus);
-    names.replaceChildren(...now.items.map(n => button(n, !Lists.isOff(n), () => { Lists.toggle(n); render(); })));
+    names.replaceChildren(...now.items.map(n => {
+      const state = Lists.state(n);
+      return button(n, state === 'on', () => { Lists.toggle(n); render(); }, state);
+    }));
     $('removes').setAttribute('aria-checked', Lists.removes());
   }
 
@@ -30,6 +43,7 @@ window.ArpojaSettings = () => {
     text.value = group?.items.join('\n') ?? '';
     $('group-delete').hidden = !group;
     render();
+    syncViewport();
     (group ? text : title).focus({ preventScroll: true });
   }
   function saveEdit() {
@@ -37,6 +51,12 @@ window.ArpojaSettings = () => {
     editing = false;
     document.activeElement?.blur();
     Lists.write(editId, title.value, text.value);
+  }
+  function cancelEdit() {
+    if (!editing) return;
+    editing = false;
+    document.activeElement?.blur();
+    render();
   }
   const show = () => { if (Lists.current()) render(); else edit(null); };
 
@@ -46,5 +66,5 @@ window.ArpojaSettings = () => {
   UI.hold.add($('group-delete'), 1000, () => { text.value = ''; saveEdit(); show(); });
   $('removes').addEventListener('click', () => { Lists.toggleRemoves(); render(); });
 
-  return { open: show, close: saveEdit };
+  return { open: show, close: cancelEdit };
 };

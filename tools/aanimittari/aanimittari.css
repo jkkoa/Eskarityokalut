@@ -3,19 +3,21 @@
 #aanimittari.is-deaf { --light-h: min(calc(var(--vh) * 78), 200vw); }
 .meter-view { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: min(calc(var(--vh) * 3), 28px); }
 #light { height: var(--light-h); aspect-ratio: 380 / 1040; overflow: visible; }
-#aanimittari[data-view="tune"] :is(#light, #meter-retry), #aanimittari[data-view="light"] #meter-settings { display: none; }
+#aanimittari[data-view="tune"] #light, #aanimittari[data-view="light"] #meter-settings { display: none; }
 #aanimittari:not(.is-deaf) #meter-retry { display: none; }
+#aanimittari.is-deaf[data-view="tune"] #meter-retry { position: absolute; z-index: 3; top: calc(24px + env(safe-area-inset-top)); right: calc(90px + env(safe-area-inset-right)); width: 54px; height: 54px; }
+#aanimittari.is-deaf[data-view="tune"] #meter-retry .icon { width: 28px; height: 28px; }
 
 .lamp { opacity: 0; transition: opacity var(--dur-lamp) var(--ease-soft); }
 .lamp.is-lit { opacity: 1; }
 #meter-retry { width: var(--row-h); height: var(--row-h); border-width: 2px; border-radius: var(--radius-tile); background: var(--surface); }
 #meter-retry .icon { width: 60%; height: 60%; stroke-width: 1.7; }
 
-/* Settings: the scale and the card below it together fill exactly the place of the traffic light, so nothing jumps.
+/* Settings: the scale stays the width of the traffic light while the card below keeps comfortable room for the sliders.
  * --u is one unit of the traffic light's own drawing, which is 380 wide. */
 #aanimittari[data-view="tune"] { --light-h: min(calc(var(--vh) * 90), 200vw); }
-#meter-settings { --u: calc(var(--light-h) / 1040); --radius-lamp-post: calc(var(--u) * 110); display: grid; grid-template-rows: 1fr auto; gap: 20px; width: calc(var(--u) * 380); height: var(--light-h); }
-#scale { position: relative; touch-action: none; }
+#meter-settings { --u: calc(var(--light-h) / 1040); --radius-lamp-post: calc(var(--u) * 110); display: grid; grid-template-rows: 1fr auto; justify-items: center; gap: 20px; height: var(--light-h); }
+#scale { position: relative; width: calc(var(--u) * 380); height: 100%; touch-action: none; }
 .zones { position: absolute; isolation: isolate; inset: 0; display: flex; flex-direction: column-reverse; overflow: hidden; border: calc(var(--u) * 22) solid var(--ink); border-radius: var(--radius-lamp-post); background: var(--ink); }
 .zones i:nth-child(1) { background: var(--cutout-green); }
 .zones i:nth-child(2) { background: var(--cutout-yellow); }
@@ -28,11 +30,14 @@
 #needle { position: absolute; left: 0; right: 0; height: 0; pointer-events: none; }
 #needle svg { position: absolute; top: -8px; right: calc(100% + 6px); width: 12px; height: 16px; fill: var(--ink); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
 
-#meter-card { display: grid; padding: 18px; border: var(--stroke-w) solid var(--edge); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-sheet); }
+#meter-card { display: grid; width: max(calc(var(--u) * 380), min(340px, 88vw)); padding: 18px; border: var(--stroke-w) solid var(--edge); border-radius: var(--radius-card); background: var(--surface); box-shadow: var(--shadow-sheet); }
 #meter-card label { display: grid; grid-template-columns: 24px minmax(0, 1fr) 38px; align-items: center; gap: 12px; height: 62px; font-size: 18px; }
 #meter-card output { text-align: right; white-space: nowrap; }
 #meter-card .icon { width: 24px; height: 24px; stroke-width: 1.9; }
 #meter-card input { width: 100%; height: 44px; margin: 0; background: none; -webkit-appearance: none; appearance: none; touch-action: none; outline: none; }
 #meter-card input::-webkit-slider-runnable-track { height: 6px; border-radius: var(--radius-pill); background: var(--cutout-mist); }
 #meter-card input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 50%; background: var(--ink); }
+#meter-card input::-moz-range-track { height: 6px; border-radius: var(--radius-pill); background: var(--cutout-mist); }
+#meter-card input::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--ink); }
 #meter-card input:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--ink); outline-offset: 3px; }
+#meter-card input:focus-visible::-moz-range-thumb { outline: 3px solid var(--ink); outline-offset: 3px; }

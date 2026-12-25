@@ -10,7 +10,7 @@ window.Aanimittari = (() => {
   const STEP_BACK = 3, SETTLED_MS = 3000;     // ...or a small drop that lasts
   const STAY_MS = 1500;         // going back down needs a clear drop, and no lamp just flashes by
 
-  let view = 'light', isOpen = false, frameId = 0, wake = null;
+  let view = 'light', isOpen = false, frameId = 0, last = 0, wake = null, askingWake = false;
   let limits = [UI.store.number('meter:low', -48, LOWEST, HIGHEST), UI.store.number('meter:high', -32, LOWEST, HIGHEST)];
   if (limits[1] - limits[0] < EDGE_GAP) limits = [-48, -32];
   let seconds = UI.store.number('meter:seconds', 2, 1, 10);
@@ -68,19 +68,24 @@ window.Aanimittari = (() => {
 
   /* The screen stays on while the light is in use */
   async function keepAwake(on) {
+    if (!on) {
+      const old = wake;
+      wake = null;
+      await old?.release().catch(() => {});
+      return;
+    }
+    if (wake || askingWake || !isOpen || document.hidden || !navigator.wakeLock) return;
+    askingWake = true;
     try {
-      if (!on) {
-        const old = wake;
-        wake = null;
-        await old?.release();
-      } else if (!wake) {
-        const lock = await navigator.wakeLock?.request('screen');
-        if (!lock) return;
-        if (!isOpen || document.hidden) { lock.release(); return; }
+      const lock = await navigator.wakeLock.request('screen');
+      if (!isOpen || document.hidden || root.classList.contains('is-deaf')) {
+        lock.release().catch(() => {});
+      } else {
         wake = lock;
         lock.addEventListener('release', () => { if (wake === lock) wake = null; });
       }
     } catch { /* not supported, or refused */ }
+    askingWake = false;
   }
 
   function setView(next) {
@@ -98,19 +103,28 @@ window.Aanimittari = (() => {
     $('needle').hidden = levelLine.hidden = true;
     seen = null;
   }
+  function markDeaf() {
+    rest();
+    root.classList.add('is-deaf');   // a crossed out microphone, tap to try again
+  }
   async function listen() {
     rest();
     root.classList.remove('is-deaf');
-    keepAwake(true);
-    try { await Meter.start(listen); }
-    catch { root.classList.add('is-deaf'); }   // a crossed out microphone, tap to try again
+    try {
+      await Meter.start(markDeaf);
+      if (isOpen && !document.hidden) keepAwake(true);
+    } catch {
+      markDeaf();
+    }
   }
 
   function frame(now) {
+    const dt = UI.clamp((now - last) / 1000, 0, 0.033);
+    last = now;
     const db = Meter.level(), live = Meter.liveLevel();
     if (db !== null) follow(db, now);
     if (view === 'tune' && live !== null) {
-      seen = seen === null ? live : seen + (live - seen) * 0.12;
+      seen = seen === null ? live : seen + (live - seen) * (1 - Math.exp(-dt * 8));
       $('needle').hidden = levelLine.hidden = false;
       paintLevel(seen);
     }
@@ -184,6 +198,7 @@ window.Aanimittari = (() => {
       isOpen = true;
       setView('light');
       listen();
+      last = performance.now();
       cancelAnimationFrame(frameId);
       frameId = requestAnimationFrame(frame);
     },

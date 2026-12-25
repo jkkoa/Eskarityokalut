@@ -1,6 +1,6 @@
 /* Arpoja — the wheel. Flick it, or just tap it.
  * The winner is drawn fairly first, and the wheel then turns to it. */
-window.ArpojaWheel = ({ onEmpty }) => {
+window.ArpojaWheel = ({ onEmpty, onState }) => {
   const $ = id => document.getElementById(id);
   const Lists = window.ArpojaLists;
   const box = $('wheel-box'), wheel = $('wheel'), needle = $('wheel-needle'), winner = $('winner'), paper = $('winner-paper');
@@ -11,6 +11,7 @@ window.ArpojaWheel = ({ onEmpty }) => {
   const TICK_GAP_MS = 38, TAP_PX = 8;
 
   let wedges = [];          // { item, paper, w, to }: w glides towards `to`, so a used wedge closes up
+  let domKey = null, domNodes = [];
   let group = null, rot = 0, under = null, kick = 0, kickDir = 1, bend = 0, tickAt = 0;
   let phase = 'idle';       // idle → spin → land → shown → idle
   let spin = null, grab = null, landAt = 0;
@@ -38,47 +39,74 @@ window.ArpojaWheel = ({ onEmpty }) => {
     return low;
   }
   const xy = (deg, r) => `${(Math.cos(deg * Math.PI / 180) * r).toFixed(2)} ${(Math.sin(deg * Math.PI / 180) * r).toFixed(2)}`;
+  const svgEl = (name, attrs, text) => {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', name);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    if (text) el.textContent = text;
+    return el;
+  };
+
+  function rebuildDom() {
+    const parts = document.createDocumentFragment();
+    parts.append(svgEl('circle', { r: 482, class: 'rim' }));
+    parts.append(svgEl('circle', { r: R, class: 'blank' }));   // white below the wedges, so no dark hairlines show between them
+    if (!wedges.length) {
+      parts.append(svgEl('path', { d: 'M0 -86V86M-86 0H86', class: 'empty-plus' }));
+      domNodes = [];
+      wheel.replaceChildren(parts);
+      return;
+    }
+    const paths = [], texts = [];
+    for (const w of wedges) {
+      const path = svgEl('path', { class: 'wedge' });
+      const text = svgEl('text', { x: LABEL_R, dy: '0.34em' }, w.item);
+      paths.push(path);
+      texts.push(text);
+    }
+    parts.append(...paths, ...texts, svgEl('circle', { r: HUB, class: 'hub' }));
+    domNodes = wedges.map((_, i) => ({ path: paths[i], text: texts[i] }));
+    wheel.replaceChildren(parts);
+  }
 
   function draw() {
+    const key = wedges.map(w => w.item).join('\0');
+    if (key !== domKey) {
+      domKey = key;
+      rebuildDom();
+    }
+    if (!wedges.length) return;
     const total = wedges.reduce((sum, w) => sum + w.w, 0);
-    const size = labelSize(total);
+    if (!total) return;
+    const size = labelSize(total).toFixed(1);
     let at = 0;
-    const parts = document.createDocumentFragment();
-    const add = (name, attrs, text) => {
-      const el = document.createElementNS('http://www.w3.org/2000/svg', name);
-      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-      if (text) el.textContent = text;
-      parts.append(el);
-    };
-    add('circle', { r: 482, class: 'rim' });
-    add('circle', { r: R, class: 'blank' });   // white below the wedges, so no dark hairlines show between them
-    for (const w of wedges) {
+    wedges.forEach((w, i) => {
       const span = w.w / total * 360;
       w.start = at;
       w.span = span;
-      add('path', {
-        fill: w.paper, class: 'wedge',
-        d: span > 359.9 ? `M${R} 0A${R} ${R} 0 1 1 ${-R} 0A${R} ${R} 0 1 1 ${R} 0Z`
-          : `M0 0L${xy(at, R)}A${R} ${R} 0 ${span > 180 ? 1 : 0} 1 ${xy(at + span, R)}Z`
-      });
+      const { path, text } = domNodes[i];
+      path.setAttribute('fill', w.paper);
+      path.setAttribute('d', span > 359.9
+        ? `M${R} 0A${R} ${R} 0 1 1 ${-R} 0A${R} ${R} 0 1 1 ${R} 0Z`
+        : `M0 0L${xy(at, R)}A${R} ${R} 0 ${span > 180 ? 1 : 0} 1 ${xy(at + span, R)}Z`);
+      const labelDeg = span > 359.9 ? 0 : w.start + w.span / 2;
+      text.setAttribute('font-size', size);
+      text.setAttribute('opacity', w.w.toFixed(2));
+      text.setAttribute('transform', `rotate(${labelDeg.toFixed(2)})`);
       at += span;
-    }
-    for (const w of wedges) {
-      add('text', { x: LABEL_R, dy: '0.34em', 'font-size': size.toFixed(1), opacity: w.w.toFixed(2), transform: `rotate(${(w.start + w.span / 2).toFixed(2)})` }, w.item);
-    }
-    add('circle', { r: HUB, class: 'hub' });
-    wheel.replaceChildren(parts);
+    });
   }
 
   /* Takes the wedges from the group. A drawn name closes up and a returning one opens; another group appears at once. */
   function sync(glide) {
     const left = Lists.left(), now = Lists.current();   // left() first: it brings everyone back after the last name
-    if (group !== now?.id) { group = now?.id; glide = false; }
+    const switched = group !== now?.id;
+    if (switched) { group = now?.id; glide = false; }
     const before = new Map(wedges.map(w => [w.item, w]));
     wedges = (now?.items ?? []).map((item, i) => {
       const to = left.includes(item) ? 1 : 0, old = before.get(item);
       return { item, paper: old?.paper ?? PAPERS[i % PAPERS.length], w: glide && !UI.isCalm() ? old?.w ?? 0 : to, to };
     }).filter(w => w.w || w.to);
+    if (switched || !wedges.length) { rot = 0; wheel.style.transform = ''; }
     /* Neighbours never share a colour, also after names have left between them */
     const on = wedges.filter(w => w.to);
     on.forEach((w, i) => {
@@ -86,7 +114,8 @@ window.ArpojaWheel = ({ onEmpty }) => {
       if (w.paper === previous || w.paper === first) w.paper = PAPERS.find(p => p !== previous && p !== first);
     });
     draw();
-    under = at();
+    under = slotAt();
+    onState?.(phase);
   }
 
   const mod = (a, n) => ((a % n) + n) % n;
@@ -95,13 +124,16 @@ window.ArpojaWheel = ({ onEmpty }) => {
     const a = mod(-rot, 360);
     return wedges.find(w => a >= w.start && a < w.start + w.span)?.item ?? null;
   }
+  /* With a single wedge, tick every 45° so the needle still clicks and bends during a spin */
+  const slotAt = () => (wedges.length === 1 ? Math.floor(mod(-rot, 360) / 45) : at());
+
   function turnTo(next, now) {
     kickDir = Math.sign(next - rot) || kickDir;
     rot = next;
     wheel.style.transform = `rotate(${rot.toFixed(3)}deg)`;
-    const item = at();
-    if (item === under) return;
-    under = item;
+    const slot = slotAt();
+    if (slot === under) return;
+    under = slot;
     kick = 1;
     if (now - tickAt > TICK_GAP_MS) { tickAt = now; Sound.wood(); }
   }
@@ -113,7 +145,7 @@ window.ArpojaWheel = ({ onEmpty }) => {
     const w = wedges[Lists.random(wedges.length)];
     const calm = UI.isCalm();
     const dir = speed < 0 ? -1 : 1;
-    const target = -(w.start + w.span * (0.14 + 0.72 * Lists.random(1000) / 999));
+    const target = wedges.length === 1 ? 0 : -(w.start + w.span * (0.14 + 0.72 * Lists.random(1000) / 999));
     const turns = calm ? 0 : 3 + Math.round(UI.clamp(Math.abs(speed) / 700, 0, 2));
     const by = dir * (turns * 360 + mod(dir * (target - rot), 360));
     spin = { item: w.item, from: rot, by, at: performance.now(), ms: calm ? CALM_MS : SPIN_MS };
@@ -123,6 +155,7 @@ window.ArpojaWheel = ({ onEmpty }) => {
     phase = next;
     box.dataset.phase = next;
     winner.hidden = next !== 'shown';
+    onState?.(next);
   }
 
   /* The winner: the wedge's paper grows over the wheel and its letters hop once. One of them turns a somersault. */
@@ -181,13 +214,15 @@ window.ArpojaWheel = ({ onEmpty }) => {
     restart() { grab = spin = null; Lists.restart(); back(); },
     open() { grab = spin = null; setPhase('idle'); sync(false); },
     close() { grab = spin = null; setPhase('idle'); },
+    refreshFonts() { widths.clear(); draw(); },
+    phase: () => phase,
     frame(now, dt) {
       if (wedges.some(w => w.w !== w.to)) {
         const step = 1 - Math.exp(-dt * 9);
         for (const w of wedges) w.w = Math.abs(w.to - w.w) < 0.01 ? w.to : w.w + (w.to - w.w) * step;
         wedges = wedges.filter(w => w.w || w.to);
         draw();
-        under = at();
+        under = slotAt();
       }
       if (phase === 'spin') {
         const p = UI.clamp((now - spin.at) / spin.ms, 0, 1);
